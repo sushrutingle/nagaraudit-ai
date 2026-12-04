@@ -1,0 +1,176 @@
+export interface Location {
+  lat: number;
+  lng: number;
+  address?: string;
+  road_name?: string;
+  ward?: string;
+  geohash?: string;
+}
+
+export interface CitizenInfo {
+  uid: string;
+  name: string;
+  phone?: string;
+}
+
+export interface AIClassification {
+  category: string;
+  priority: string;
+  confidence: number;
+}
+
+export interface DuplicateCheck {
+  is_duplicate: boolean;
+  duplicate_of?: string;
+  similarity_score?: number;
+  reasoning?: string;
+}
+
+export interface Complaint {
+  complaint_id: string;
+  category: string;
+  subcategory?: string;
+  description: string;
+  priority: string;
+  status: string;
+  location: Location;
+  citizen: CitizenInfo;
+  photos: string[];
+  assigned_department?: string;
+  assigned_officer_uid?: string;
+  sla_deadline?: string;
+  is_duplicate: boolean;
+  duplicate_of?: string;
+  related_complaints: string[];
+  related_work_ids: string[];
+  ai_classification?: AIClassification;
+  duplicate_check?: DuplicateCheck;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WorkOrder {
+  work_id: string;
+  type: string;
+  road_name: string;
+  location: Location;
+  contractor_id: string;
+  contractor_name: string;
+  sanctioned_amount?: number;
+  dates: Record<string, any>;
+  status: string;
+  before_photos: string[];
+  after_photos: string[];
+  ai_verification?: Record<string, any>;
+  officer_review?: Record<string, any>;
+  related_complaint_ids: string[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ExcavationPermit {
+  permit_id: string;
+  requesting_department: string;
+  purpose: string;
+  road_name: string;
+  location: Location;
+  dates: Record<string, any>;
+  status: string;
+  conflicts: any[];
+  ai_analysis?: Record<string, any>;
+  officer_decision?: Record<string, any>;
+  created_at: string;
+}
+
+export interface Contractor {
+  contractor_id: string;
+  name: string;
+  registration_no: string;
+  category: string;
+  specialization: string[];
+  contact_phone?: string;
+  performance: Record<string, any>;
+  active_warranties: any[];
+}
+
+export interface AuditReport {
+  report_id: string;
+  type: string;
+  related_work_id?: string;
+  related_complaint_ids: string[];
+  summary_en: string;
+  summary_mr: string;
+  findings: Array<{ finding: string; severity: string }>;
+  recommendations: string[];
+  generated_at: string;
+  generated_by: string;
+  reviewed_by?: string;
+  review_status: string;
+}
+
+export interface User {
+  uid: string;
+  email?: string;
+  name?: string;
+  role: string;
+  department?: string;
+  ward?: string;
+  designation?: string;
+}
+
+export interface DashboardStats {
+  total_complaints: number;
+  open_complaints: number;
+  overdue_complaints: number;
+  complaints_resolved_this_month: number;
+  active_work_orders: number;
+  ai_flagged_repairs: number;
+  active_conflicts: number;
+  warranties_expiring_30d: number;
+  recurring_failure_locations: number;
+  avg_resolution_days: number;
+  sla_compliance_rate: number;
+}
+
+export interface MapMarker {
+  id: string;
+  type: "complaint" | "work_order" | "permit";
+  lat: number;
+  lng: number;
+  category: string;
+  status: string;
+}
+
+export interface PaginatedResponse<T> {
+  items: T[];
+  count: number;
+  total: number;
+  offset: number;
+  limit: number;
+}
+
+export interface Conflict {
+  type: string;
+  severity: string;
+  conflicting_work_id?: string;
+  road_name?: string;
+  work_type?: string;
+  completed?: string;
+  warranty_end?: string;
+  contractor?: string;
+  wasted_expenditure?: number;
+  description: string;
+}
+
+export interface AIAnalysis {
+  summary: string;
+  recommendation: string;
+  confidence?: number;
+  coordination_needed_with?: string[];
+}
+
+export interface AuthState {
+  user: User | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+}

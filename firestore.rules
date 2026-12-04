@@ -1,0 +1,132 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper: check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper: get user role from users collection
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    // Helper: get user department from users collection
+    function getUserDepartment() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.department;
+    }
+
+    // Helper: check if user is admin
+    function isAdmin() {
+      return isAuthenticated() && getUserRole() == 'ADMIN';
+    }
+
+    // Helper: check if user is officer or admin
+    function isOfficerOrAdmin() {
+      return isAuthenticated() && (getUserRole() == 'ADMIN' || getUserRole() == 'DEPARTMENT_OFFICER');
+    }
+
+    // Helper: check if user is contractor
+    function isContractor() {
+      return isAuthenticated() && getUserRole() == 'CONTRACTOR';
+    }
+
+    // Helper: check if user is citizen
+    function isCitizen() {
+      return isAuthenticated() && getUserRole() == 'CITIZEN';
+    }
+
+    // Helper: check if user owns the resource (by citizen uid)
+    function isCitizenOwner(resource) {
+      return isAuthenticated() && resource.data.citizen.uid == request.auth.uid;
+    }
+
+    // Helper: check if user is in same department as resource
+    function isSameDepartment(resource) {
+      return isAuthenticated() && resource.data.assigned_department == getUserDepartment();
+    }
+
+    // Helper: check if contractor owns the work order
+    function isContractorOwner(resource) {
+      return isAuthenticated() && resource.data.contractor_id == request.auth.uid;
+    }
+
+    // ==================== USERS ====================
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    // ==================== COMPLAINTS ====================
+    match /complaints/{complaintId} {
+      allow read: if isAuthenticated() && (
+        isOfficerOrAdmin() || isCitizenOwner(resource) || isContractor()
+      );
+      allow create: if isAuthenticated() && (
+        isCitizen() || isOfficerOrAdmin()
+      );
+      allow update: if isAuthenticated() && (
+        isOfficerOrAdmin() || isCitizenOwner(resource)
+      );
+      allow delete: if isAdmin();
+    }
+
+    // ==================== WORK ORDERS ====================
+    match /work_orders/{workId} {
+      allow read: if isAuthenticated() && (
+        isOfficerOrAdmin() || isContractorOwner(resource)
+      );
+      allow create: if isAuthenticated() && isOfficerOrAdmin();
+      allow update: if isAuthenticated() && (
+        isOfficerOrAdmin() || (isContractor() && isContractorOwner(resource))
+      );
+      allow delete: if isAdmin();
+    }
+
+    // ==================== EXCAVATION PERMITS ====================
+    match /excavation_permits/{permitId} {
+      allow read: if isAuthenticated() && isOfficerOrAdmin();
+      allow create: if isAuthenticated() && isOfficerOrAdmin();
+      allow update: if isAuthenticated() && isOfficerOrAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ==================== CONTRACTORS ====================
+    match /contractors/{contractorId} {
+      allow read: if isAuthenticated() && isOfficerOrAdmin();
+      allow create: if isAuthenticated() && isAdmin();
+      allow update: if isAuthenticated() && isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ==================== AUDIT REPORTS ====================
+    match /audit_reports/{reportId} {
+      allow read: if isAuthenticated() && isOfficerOrAdmin();
+      allow create: if isAuthenticated() && isOfficerOrAdmin();
+      allow update: if isAuthenticated() && isOfficerOrAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ==================== AUDIT LOGS ====================
+    match /audit_logs/{logId} {
+      allow read: if isAuthenticated() && isOfficerOrAdmin();
+      allow create: if isAuthenticated();
+      allow update: if false; // Immutable - no updates
+      allow delete: if isAdmin();
+    }
+
+    // ==================== SLA CONFIG ====================
+    match /sla_config/{configId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // ==================== FLOODING INCIDENTS ====================
+    match /flooding_incidents/{incidentId} {
+      allow read: if isAuthenticated();
+      allow write: if isOfficerOrAdmin();
+    }
+  }
+}
