@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Request, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, status, Request, UploadFile, File, Query
 from app.core.security import get_current_user, require_role
 from app.services.firestore_service import FirestoreService
 from app.services.gemini_service import gemini_service
+from app.services.storage_service import storage_service
 from app.core.audit import AuditLogger
 from app.core.logging import logger
 from app.core.database import db
@@ -78,6 +79,75 @@ async def update_work_order(
     return {"message": "Work order updated"}
 
 
+@router.post("/{work_id}/photos")
+async def upload_work_order_photo(
+    work_id: str,
+    photo_type: str = Query(..., pattern="^(before|after)$"),
+    file: UploadFile = File(...),
+    current_user: dict = Depends(get_current_user),
+):
+    work_order = FirestoreService.get_document("work_orders", work_id)
+    if not work_order:
+        raise HTTPException(status_code=404, detail="Work order not found")
+
+    contents = await file.read()
+    if not contents:
+        raise HTTPException(status_code=400, detail="Empty file uploaded")
+
+    upload_result = storage_service.upload_file_with_metadata(
+        file_bytes=contents,
+        destination_blob_name=uuid.uuid4().hex,
+        content_type=file.content_type or "image/jpeg",
+        folder=f"nagaraudit/work_orders/{work_id}/{photo_type}",
+    )
+
+    field_name = "before_photos" if photo_type == "before" else "after_photos"
+    photos = list(work_order.get(field_name, []))
+    photos.append(upload_result["photo_url"])
+    FirestoreService.update_document("work_orders", work_id, {field_name: photos})
+    FirestoreService.log_audit(
+        current_user["uid"],
+        "UPLOAD_WORK_ORDER_PHOTO",
+        "work_order",
+        work_id,
+        {"photo_type": photo_type, "public_id": upload_result["public_id"]},
+    )
+    return {
+        "work_id": work_id,
+        "photo_type": photo_type,
+        "photo_url": upload_result["photo_url"],
+        "public_id": upload_result["public_id"],
+    }
+
+
+@router.get("/{work_id}/comparison")
+async def get_before_after_comparison(
+    work_id: str,
+    current_user: dict = Depends(get_current_user),
+):
+    work_order = FirestoreService.get_document("work_orders", work_id)
+    if not work_order:
+        raise HTTPException(status_code=404, detail="Work order not found")
+
+    before_urls = [storage_service.get_image_url(p) for p in work_order.get("before_photos", [])]
+    after_urls = [storage_service.get_image_url(p) for p in work_order.get("after_photos", [])]
+    pairs = [
+        {"before_url": before_urls[i], "after_url": after_urls[i]}
+        for i in range(min(len(before_urls), len(after_urls)))
+    ]
+
+    return {
+        "work_id": work_id,
+        "road_name": work_order.get("road_name"),
+        "type": work_order.get("type"),
+        "status": work_order.get("status"),
+        "before_photos": before_urls,
+        "after_photos": after_urls,
+        "pairs": pairs,
+        "ai_verification": work_order.get("ai_verification"),
+    }
+
+
 @router.post("/{work_id}/completion")
 async def submit_completion(
     work_id: str,
@@ -88,16 +158,19 @@ async def submit_completion(
     if not work_order:
         raise HTTPException(status_code=404, detail="Work order not found")
 
-    after_photos = work_order.get("after_photos", [])
-    after_photos.extend(body.get("after_photo_urls", []))
+    after_photos = list(work_order.get("after_photos", []))
+    submitted_urls = [
+        storage_service.get_image_url(url) for url in body.get("after_photo_urls", [])
+    ]
+    after_photos.extend(submitted_urls)
 
     FirestoreService.update_document("work_orders", work_id, {
         "after_photos": after_photos,
         "dates": {**work_order.get("dates", {}), "actual_completion": body.get("completion_date")},
         "status": "WORK_COMPLETED",
     })
-    FirestoreService.log_audit(current_user["uid"], "SUBMIT_COMPLETION", "work_order", work_id, {"photos_count": len(body.get("after_photo_urls", []))})
-    return {"message": "Completion evidence submitted"}
+    FirestoreService.log_audit(current_user["uid"], "SUBMIT_COMPLETION", "work_order", work_id, {"photos_count": len(submitted_urls)})
+    return {"message": "Completion evidence submitted", "after_photos": after_photos}
 
 
 @router.post("/{work_id}/verify")
@@ -115,9 +188,12 @@ async def verify_repair(
     if not before_photos or not after_photos:
         raise HTTPException(status_code=400, detail="Missing before or after photos")
 
+    before_url = storage_service.get_image_url(before_photos[0])
+    after_url = storage_service.get_image_url(after_photos[0])
+
     result = await gemini_service.verify_repair(
-        before_photo_url=before_photos[0],
-        after_photo_url=after_photos[0],
+        before_photo_url=before_url,
+        after_photo_url=after_url,
         work_context={"type": work_order.get("type"), "road_name": work_order.get("road_name"), "description": ""},
     )
 
@@ -129,6 +205,8 @@ async def verify_repair(
         "ai_verification": {
             **result,
             "status": status_val,
+            "before_photo_url": before_url,
+            "after_photo_url": after_url,
             "verified_at": datetime.now(timezone.utc).isoformat(),
         },
         "status": "FLAGGED" if status_val == "FLAGGED" else "WORK_COMPLETED",

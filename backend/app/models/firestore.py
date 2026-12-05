@@ -25,6 +25,10 @@ class ComplaintModel:
             "related_complaints": data.get("related_complaints", []),
             "related_work_ids": data.get("related_work_ids", []),
             "ai_classification": data.get("ai_classification"),
+            "station_id": data.get("station_id"),
+            "parking_id": data.get("parking_id"),
+            "is_synthetic": data.get("is_synthetic", False),
+            "data_provenance": data.get("data_provenance", "USER_SUBMITTED"),
             "created_at": data.get("created_at", datetime.utcnow()),
             "updated_at": data.get("updated_at", datetime.utcnow()),
         }
@@ -106,4 +110,119 @@ class AuditLogModel:
             "resource_id": data.get("resource_id"),
             "details": data.get("details", {}),
             "ip_address": data.get("ip_address"),
+        }
+
+
+class MetroStationModel:
+    COLLECTION = "metro_stations"
+
+    @staticmethod
+    def to_dict(station_id: str, data: dict) -> dict:
+        return {
+            "station_id": station_id,
+            "name": data.get("name"),
+            "name_mr": data.get("name_mr"),
+            "line": data.get("line"),
+            "location": data.get("location", {}),
+            "nearby_access_roads": data.get("nearby_access_roads", []),
+            "data_source": data.get("data_source", "VERIFIED_STATION_COORDS"),
+            "is_synthetic": data.get("is_synthetic", False),
+            "updated_at": data.get("updated_at", datetime.utcnow()),
+        }
+
+
+class StationInfraProfileModel:
+    COLLECTION = "station_infra_profiles"
+
+    @staticmethod
+    def to_dict(station_id: str, data: dict) -> dict:
+        return {
+            "profile_id": station_id,
+            "station_id": station_id,
+            "footpath_condition": data.get("footpath_condition", {}),
+            "potholes_and_roads": data.get("potholes_and_roads", {}),
+            "waterlogging_drainage": data.get("waterlogging_drainage", {}),
+            "pedestrian_crossings": data.get("pedestrian_crossings", {}),
+            "accessibility_barriers": data.get("accessibility_barriers", {}),
+            "encroachments_blocked_access": data.get("encroachments_blocked_access", {}),
+            "parking_summary": data.get("parking_summary", {}),
+            "counts": data.get("counts", {"open": 0, "resolved": 0, "verification_pending": 0}),
+            "linked_complaint_ids": data.get("linked_complaint_ids", []),
+            "linked_work_order_ids": data.get("linked_work_order_ids", []),
+            "linked_audit_report_ids": data.get("linked_audit_report_ids", []),
+            "ai_summary_en": data.get("ai_summary_en"),
+            "ai_summary_mr": data.get("ai_summary_mr"),
+            "data_provenance": data.get("data_provenance", "NOT_VERIFIED"),
+            "is_synthetic": data.get("is_synthetic", False),
+            "updated_at": data.get("updated_at", datetime.utcnow()),
+        }
+
+
+class ParkingLocationModel:
+    COLLECTION = "parking_locations"
+
+    @staticmethod
+    def to_dict(parking_id: str, data: dict) -> dict:
+        return {
+            "parking_id": parking_id,
+            "station_id": data.get("station_id"),
+            "name": data.get("name"),
+            "name_mr": data.get("name_mr"),
+            "parking_type": data.get("parking_type", "mixed"),
+            "location": data.get("location", {}),
+            "capacity": data.get("capacity"),
+            "fee_info": data.get("fee_info"),
+            "availability_status": data.get("availability_status", "UNKNOWN"),
+            "last_updated": data.get("last_updated"),
+            "last_updated_by": data.get("last_updated_by"),
+            "is_verified_source": data.get("is_verified_source", False),
+            "is_synthetic": data.get("is_synthetic", False),
+            "data_provenance": data.get("data_provenance", "SYNTHETIC_DEMO"),
+            "notes": data.get("notes"),
+        }
+
+
+class ParkingStatusReportModel:
+    COLLECTION = "parking_status_reports"
+
+    @staticmethod
+    def to_dict(status_report_id: str, data: dict) -> dict:
+        return {
+            "status_report_id": status_report_id,
+            "parking_id": data.get("parking_id"),
+            "station_id": data.get("station_id"),
+            "reported_status": data.get("reported_status", "UNKNOWN"),
+            "reported_by_uid": data.get("reported_by_uid"),
+            "reported_by_name": data.get("reported_by_name", "Passenger"),
+            "note": data.get("note"),
+            "verification_status": data.get("verification_status", "USER_SUBMITTED"),
+            "is_synthetic": data.get("is_synthetic", False),
+            "created_at": data.get("created_at", datetime.utcnow()),
+        }
+
+
+class ParkingObstructionReportModel:
+    COLLECTION = "parking_obstruction_reports"
+
+    @staticmethod
+    def to_dict(report_id: str, data: dict) -> dict:
+        return {
+            "report_id": report_id,
+            "station_id": data.get("station_id"),
+            "parking_id": data.get("parking_id"),
+            "location": data.get("location", {}),
+            "description": data.get("description", ""),
+            "photo_urls": data.get("photo_urls", []),
+            "ai_analysis": data.get("ai_analysis"),
+            "human_review_status": data.get("human_review_status", "PENDING_HUMAN_REVIEW"),
+            "reviewed_by": data.get("reviewed_by"),
+            "reviewed_at": data.get("reviewed_at"),
+            "review_remarks": data.get("review_remarks"),
+            "linked_complaint_id": data.get("linked_complaint_id"),
+            "linked_audit_report_id": data.get("linked_audit_report_id"),
+            "cluster_key": data.get("cluster_key"),
+            "is_synthetic": data.get("is_synthetic", False),
+            "data_provenance": data.get("data_provenance", "USER_SUBMITTED"),
+            "created_at": data.get("created_at", datetime.utcnow()),
+            "updated_at": data.get("updated_at", datetime.utcnow()),
         }

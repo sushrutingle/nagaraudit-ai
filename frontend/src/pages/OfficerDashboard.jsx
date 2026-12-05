@@ -1,5 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import { useI18n } from '../utils/i18n';
 
 const STAT_CARDS = [
   { title: 'My Complaints', value: '142', delta: '+12', color: 'text-blue-600', bg: 'bg-blue-50' },
@@ -23,37 +24,40 @@ const PENDING_PERMITS = [
 ];
 
 export default function OfficerDashboard() {
+  const { tr } = useI18n();
   return (
     <div className="p-6 md:p-8 space-y-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Department Dashboard</h1>
-          <p className="text-slate-500 mt-1">Road Department &mdash; Complaint & Work Management</p>
+          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">{tr('Officer Dashboard')}</h1>
+          <p className="text-slate-500 mt-1">{tr('Department Operations & SLA Monitoring')}</p>
         </div>
         <div className="flex gap-3">
-          <button className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2">
+          <button type="button" onClick={() => window.location.reload()} className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2">
             <span className="text-sm">&#8635;</span>
-            <span>Refresh</span>
+            <span>{tr('Refresh')}</span>
           </button>
           <NavLink to="/complaints/new" className="px-5 py-2.5 bg-indigo-700 text-white rounded-xl text-sm font-medium shadow-sm shadow-indigo-200/50 hover:bg-indigo-800 transition-all flex items-center gap-2">
             <span className="text-sm">+</span>
-            <span>New Complaint</span>
+            <span>{tr('New Complaint')}</span>
           </NavLink>
         </div>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         {STAT_CARDS.map((card, i) => (
-          <div key={i} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow group">
-            <div className="flex items-center justify-between mb-4">
-              <div className={`w-10 h-10 rounded-xl ${card.bg} flex items-center justify-center text-sm group-hover:scale-110 transition-transform`}>
+          <div key={i} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between gap-3 group">
+            <div className="flex items-start justify-between gap-2">
+              <span className={`text-[11px] font-bold uppercase tracking-wide leading-snug ${card.color}`}>{tr(card.title)}</span>
+              <div className={`w-8 h-8 rounded-lg ${card.bg} flex items-center justify-center text-xs font-bold shrink-0 group-hover:scale-105 transition-transform`}>
                 {card.title.charAt(0)}
               </div>
-              <span className={`text-xs font-bold uppercase ${card.color}`}>{card.title}</span>
             </div>
-            <div className="text-2xl font-bold text-slate-900">{card.value}</div>
-            <div className={`mt-1 text-xs ${card.delta.startsWith('+') ? 'text-red-600' : 'text-emerald-600'} font-medium`}>
-              {card.delta.startsWith('+') ? `+${card.delta}` : card.delta}
+            <div>
+              <div className="text-2xl font-bold text-slate-900 leading-none">{card.value}</div>
+              <div className={`mt-2 text-xs ${card.delta.startsWith('+') ? 'text-red-600' : 'text-emerald-600'} font-semibold`}>
+                {card.delta}
+              </div>
             </div>
           </div>
         ))}
@@ -63,8 +67,8 @@ export default function OfficerDashboard() {
         <div className="lg:col-span-2">
           <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-lg font-bold text-slate-900">My Active Complaints</h2>
-              <NavLink to="/complaints" className="text-sm font-medium text-indigo-700 hover:underline">View All &#8594;</NavLink>
+              <h2 className="text-lg font-bold text-slate-900">{tr('Assigned Complaints')}</h2>
+              <NavLink to="/complaints" className="text-sm font-medium text-indigo-700 hover:underline">{tr('View All')} &#8594;</NavLink>
             </div>
             <div className="space-y-3">
               {MY_COMPLAINTS.map((c, i) => (
@@ -96,8 +100,8 @@ export default function OfficerDashboard() {
 
           <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm mt-6">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-lg font-bold text-slate-900">Pending Excavation Permits</h2>
-              <NavLink to="/permits" className="text-sm font-medium text-indigo-700 hover:underline">View All &#8594;</NavLink>
+              <h2 className="text-lg font-bold text-slate-900">{tr('Excavation Permits')}</h2>
+              <NavLink to="/permits" className="text-sm font-medium text-indigo-700 hover:underline">{tr('View All')} &#8594;</NavLink>
             </div>
             <div className="space-y-3">
               {PENDING_PERMITS.map((p, i) => (
@@ -118,27 +122,27 @@ export default function OfficerDashboard() {
 
         <div className="lg:col-span-1">
           <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-            <h2 className="text-lg font-bold text-slate-900 mb-4">Today's Focus</h2>
+            <h2 className="text-lg font-bold text-slate-900 mb-4">{tr("Today's Focus")}</h2>
             <div className="space-y-4">
               <div className="p-3 rounded-xl bg-red-50 border border-red-100">
-                <h3 className="text-sm font-bold text-red-900 mb-1">SLA Breach Risk</h2>
+                <h3 className="text-sm font-bold text-red-900 mb-1">{tr('SLA Breach Risk')}</h3>
                 <p className="text-xs text-red-700 mb-3">Sinhagad Road drainage complaint is overdue in 1 day.</p>
-                <button className="w-full px-3 py-2 bg-red-700 text-white text-sm font-bold rounded-lg hover:bg-red-800 transition-colors">
-                  Escalate Now
-                </button>
+                <NavLink to="/complaints" className="block text-center w-full px-3 py-2 bg-red-700 text-white text-sm font-bold rounded-lg hover:bg-red-800 transition-colors">
+                  {tr('Escalate Now')}
+                </NavLink>
               </div>
               <div className="p-3 rounded-xl bg-indigo-50 border border-indigo-100">
-                <h3 className="text-sm font-bold text-indigo-900 mb-1">Warranty Conflict</h2>
+                <h3 className="text-sm font-bold text-indigo-900 mb-1">{tr('Warranty Conflict')}</h3>
                 <p className="text-xs text-indigo-700 mb-3">Karve Road excavation permit conflicts with active warranty.</p>
-                <button className="w-full px-3 py-2 bg-indigo-700 text-white text-sm font-bold rounded-lg hover:bg-indigo-800 transition-colors">
-                  Review Permit
-                </button>
+                <NavLink to="/permits" className="block text-center w-full px-3 py-2 bg-indigo-700 text-white text-sm font-bold rounded-lg hover:bg-indigo-800 transition-colors">
+                  {tr('Review Permit')}
+                </NavLink>
               </div>
             </div>
           </div>
 
           <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-            <h2 className="text-lg font-bold text-slate-900 mb-4">SLA Compliance</h2>
+            <h2 className="text-lg font-bold text-slate-900 mb-4">{tr('SLA Compliance')}</h2>
             <div className="w-full bg-slate-200 rounded-full h-2.5 mb-3">
               <div className="h-2.5 bg-emerald-700 rounded-full" style={{ width: '78%' }} />
             </div>

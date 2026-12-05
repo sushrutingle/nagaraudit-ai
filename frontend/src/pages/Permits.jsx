@@ -1,5 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import { useI18n } from '../utils/i18n';
 
 const MOCK_PERMITS = [
   { id: 'PMC-EXC-2024-089', dept: 'Water Supply', road: 'Karve Road', purpose: 'Pipeline repair', status: 'CONFLICT_DETECTED', conflict: 'HIGH' },
@@ -9,18 +10,19 @@ const MOCK_PERMITS = [
 ];
 
 export default function Permits() {
+  const { tr } = useI18n();
   const [permits] = React.useState(MOCK_PERMITS);
 
   return (
     <div className="p-6 md:p-8 space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Excavation Permits</h1>
-          <p className="text-slate-500 mt-1">Cross-department coordination and conflict detection</p>
+          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">{tr('Excavation Permits')}</h1>
+          <p className="text-slate-500 mt-1">{tr('Cross-department coordination and conflict detection')}</p>
         </div>
         <NavLink to="/complaints/new" className="px-5 py-2.5 bg-indigo-700 text-white rounded-xl text-sm font-medium shadow-sm shadow-indigo-200/50 hover:bg-indigo-800 transition-all flex items-center gap-2">
           <span className="text-sm">+</span>
-          <span>New Permit</span>
+          <span>{tr('New Permit')}</span>
         </NavLink>
       </div>
 
@@ -29,13 +31,13 @@ export default function Permits() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-slate-200">
-                <th className="table-header">ID</th>
-                <th className="table-header">Department</th>
-                <th className="table-header">Road</th>
-                <th className="table-header">Purpose</th>
-                <th className="table-header">Status</th>
-                <th className="table-header">Conflict</th>
-                <th className="table-header text-right">Action</th>
+                <th className="table-header">{tr('ID')}</th>
+                <th className="table-header">{tr('Department')}</th>
+                <th className="table-header">{tr('Road')}</th>
+                <th className="table-header">{tr('Purpose')}</th>
+                <th className="table-header">{tr('Status')}</th>
+                <th className="table-header">{tr('Conflict')}</th>
+                <th className="table-header text-right">{tr('Action')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -46,15 +48,15 @@ export default function Permits() {
                   <td className="table-cell text-sm text-slate-800">{p.road}</td>
                   <td className="table-cell text-sm text-slate-700">{p.purpose}</td>
                   <td className="table-cell">
-                    <span className={`badge border-slate-100 bg-slate-50 text-slate-700`}>{p.status.replace('_', ' ')}</span>
+                    <span className="badge border-slate-100 bg-slate-50 text-slate-700">{tr(p.status)}</span>
                   </td>
                   <td className="table-cell">
-                    <span className={`badge border-${p.conflict === 'HIGH' ? 'red-100' : 'emerald-100'} bg-${p.conflict === 'HIGH' ? 'red-50' : 'emerald-50'} text-${p.conflict === 'HIGH' ? 'red-700' : 'emerald-700'}`}>
-                      {p.conflict}
+                    <span className={`badge ${p.conflict === 'HIGH' ? 'border-red-100 bg-red-50 text-red-700' : 'border-emerald-100 bg-emerald-50 text-emerald-700'}`}>
+                      {tr(p.conflict)}
                     </span>
                   </td>
                   <td className="table-cell text-right">
-                    <NavLink to={`/permits/${p.id}`} className="text-indigo-700 font-medium text-sm hover:underline">View &#8594;</NavLink>
+                    <NavLink to={`/permits/${p.id}`} className="text-indigo-700 font-medium text-sm hover:underline">{tr('View Details')} &#8594;</NavLink>
                   </td>
                 </tr>
               ))}

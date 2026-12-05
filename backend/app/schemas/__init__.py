@@ -190,3 +190,39 @@ class ReportGenerateRequest(BaseModel):
 class DPDPDataRequest(BaseModel):
     uid: str
     request_type: str  # "access" or "erasure"
+
+
+class ParkingType(str, Enum):
+    TWO_WHEELER = "two_wheeler"
+    FOUR_WHEELER = "four_wheeler"
+    MIXED = "mixed"
+    OTHER = "other"
+
+
+class ParkingAvailabilityStatus(str, Enum):
+    AVAILABLE = "AVAILABLE"
+    FULL = "FULL"
+    UNKNOWN = "UNKNOWN"
+
+
+class ParkingStatusUpdateRequest(BaseModel):
+    parking_id: str
+    station_id: str
+    reported_status: ParkingAvailabilityStatus
+    note: Optional[str] = None
+    reported_by_name: Optional[str] = "Passenger"
+
+
+class ObstructionReviewRequest(BaseModel):
+    decision: str  # "confirm" or "dismiss"
+    remarks: Optional[str] = ""
+    generate_audit_report: bool = False
+
+
+class StationComplaintCreate(BaseModel):
+    station_id: str
+    category: ComplaintCategory
+    description: str
+    road_name: Optional[str] = None
+    priority: ComplaintPriority = ComplaintPriority.MEDIUM
+    photo_urls: Optional[List[str]] = []

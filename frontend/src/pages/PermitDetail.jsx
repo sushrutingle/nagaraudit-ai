@@ -1,5 +1,6 @@
 import React from 'react';
 import { useParams, NavLink } from 'react-router-dom';
+import { useI18n } from '../utils/i18n';
 
 const MOCK_PERMIT = {
   permit_id: 'PMC-EXC-2024-001',
@@ -38,18 +39,19 @@ const MOCK_PERMIT = {
 };
 
 export default function PermitDetail() {
+  const { tr } = useI18n();
   const { id } = useParams();
 
   return (
     <div className="p-6 md:p-8 space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Excavation Permit</h1>
-          <p className="text-slate-500 mt-1">{MOCK_PERMIT.permit_id}</p>
+          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">{tr('Excavation Permit')}</h1>
+          <p className="text-slate-500 mt-1">{id || MOCK_PERMIT.permit_id}</p>
         </div>
         <NavLink to="/permits" className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2">
           <span className="text-sm">&#8592;</span>
-          <span>Back to Permits</span>
+          <span>{tr('Back to Permits')}</span>
         </NavLink>
       </div>
 
@@ -58,21 +60,21 @@ export default function PermitDetail() {
           <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm mb-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <p className="label">Permit ID</p>
-                <p className="text-sm font-mono text-slate-900">{MOCK_PERMIT.permit_id}</p>
-                <p className="label mt-4">Requesting Department</p>
+                <p className="label">{tr('Permit ID')}</p>
+                <p className="text-sm font-mono text-slate-900">{id || MOCK_PERMIT.permit_id}</p>
+                <p className="label mt-4">{tr('Requesting Department')}</p>
                 <p className="text-sm text-slate-800">{MOCK_PERMIT.requesting_department}</p>
-                <p className="label mt-4">Purpose</p>
+                <p className="label mt-4">{tr('Purpose')}</p>
                 <p className="text-sm text-slate-800">{MOCK_PERMIT.purpose}</p>
               </div>
               <div>
-                <p className="label">Road</p>
+                <p className="label">{tr('Road')}</p>
                 <p className="text-sm text-slate-800">{MOCK_PERMIT.road_name}</p>
-                <p className="label mt-4">Status</p>
+                <p className="label mt-4">{tr('Status')}</p>
                 <span className="badge border-amber-100 bg-amber-50 text-amber-700">
-                  {MOCK_PERMIT.status.replace('_', ' ')}
+                  {tr(MOCK_PERMIT.status)}
                 </span>
-                <p className="label mt-4">Ward</p>
+                <p className="label mt-4">{tr('Ward')}</p>
                 <p className="text-sm text-slate-800">{MOCK_PERMIT.location.ward}</p>
               </div>
             </div>
@@ -96,7 +98,7 @@ export default function PermitDetail() {
 
           {MOCK_PERMIT.conflicts.length > 0 && (
             <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm mt-6">
-              <h2 className="text-lg font-bold text-slate-900 mb-4">Conflict Detection Results</h2>
+              <h2 className="text-lg font-bold text-slate-900 mb-4">{tr('Conflict Detection Results')}</h2>
               <div className="space-y-4">
                 {MOCK_PERMIT.conflicts.map((c, i) => (
                   <div key={i} className={`p-4 rounded-xl border border-l-4 ${

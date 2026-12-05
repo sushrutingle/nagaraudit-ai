@@ -6,13 +6,30 @@ AI-powered municipal infrastructure intelligence and audit platform for Indian m
 
 - **Frontend:** React 18 + Vite + Zustand + Tailwind CSS + TypeScript types
 - **Backend:** Python 3.11 + FastAPI
-- **AI:** Google Gemini 2.5 Flash (gemini-2.5-flash)
+- **AI:** Google Gemini (`gemini-3.5-flash-lite` multimodal)
 - **Database:** Firebase Firestore
 - **Auth:** Firebase Authentication
-- **Storage:** Google Cloud Storage
+- **Storage:** Cloudinary (images & signed uploads)
 - **Maps:** Google Maps JavaScript API
-- **Deployment:** Google Cloud Run + Firebase Hosting
+- **Deployment:** Google Cloud Run / Render + Firebase Hosting
 - **Offline:** Service Worker + IndexedDB persistence
+
+## Pune Metro & Smart Parking Modules
+
+1. **Metro Station Infrastructure Passport (`/metro`, `/metro/stations/*`):**
+   - Covers Pune Metro stations (Vanaz, Anand Nagar, Ideal Colony, Nal Stop, Garware College, Civil Court, Ramwadi, Swargate) with verified coordinates.
+   - Tracks pedestrian access roads, footpath conditions, potholes, waterlogging/drainage, crossings, accessibility barriers, encroachments, repair history, and bilingual (EN/MR) Gemini summaries.
+   - Clearly tags `VERIFIED_STATION_COORDS`, `SYNTHETIC_DEMO`, `USER_SUBMITTED`, and `NOT_VERIFIED` provenance.
+2. **Smart Parking Intelligence (`/parking`, `/parking/*`):**
+   - Station parking discovery (two-wheeler, four-wheeler, mixed) with Google Maps directions and explicit `UNKNOWN` / unverified markers when reliable capacity/fee data is unavailable.
+   - Passenger availability reporting (`AVAILABLE` / `FULL` / `UNKNOWN`) with timestamps.
+   - Gemini multimodal parking obstruction photo reporting (Cloudinary storage + objective observations + `evidence_limitations` + `NEEDS_HUMAN_VERIFICATION`, never autonomously declaring illegality).
+   - Recurring parking obstruction clusters linked to municipal complaints and bilingual audit reports.
+
+### Demo Walkthrough
+1. Start backend (`uvicorn app.main:app --host 127.0.0.1 --port 8000`) and frontend (`npm run dev` in `frontend/`).
+2. Open **Metro Passport** (`/metro`) and select **Vanaz** to view the synthetic demo cluster (`OBS-DEMO-001`, `OBS-DEMO-002`), linked audit report (`RPT-DEMO-METRO-001`), and map markers.
+3. Open **Smart Parking** (`/parking`) to update parking availability or upload a photograph to test Gemini obstruction analysis and officer review.
 
 ## Project Structure
 

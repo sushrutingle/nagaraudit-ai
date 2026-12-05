@@ -9,6 +9,16 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from app.core.database import db
 from app.core.logging import logger
 from app.utils.geohash import encode_geohash
+from app.seeds.metro_demo_data import (
+    build_metro_stations,
+    build_station_profiles,
+    build_parking_locations,
+    build_parking_status_reports,
+    build_obstruction_reports,
+    build_linked_metro_complaints,
+    build_linked_metro_work_orders,
+    build_linked_metro_audit_report,
+)
 
 
 WARDS = [
@@ -174,12 +184,34 @@ def seed_contractors(batch, count=15):
     logger.info(f"Seeded {count} contractors")
 
 
+def seed_metro_and_parking(batch):
+    logger.info("Seeding Pune Metro stations & Smart Parking demo data...")
+    for s in build_metro_stations():
+        batch.set(db.collection("metro_stations").document(s["station_id"]), s)
+    for p in build_station_profiles():
+        batch.set(db.collection("station_infra_profiles").document(p["profile_id"]), p)
+    for park in build_parking_locations():
+        batch.set(db.collection("parking_locations").document(park["parking_id"]), park)
+    for sr in build_parking_status_reports():
+        batch.set(db.collection("parking_status_reports").document(sr["status_report_id"]), sr)
+    for obs in build_obstruction_reports():
+        batch.set(db.collection("parking_obstruction_reports").document(obs["report_id"]), obs)
+    for mc in build_linked_metro_complaints():
+        batch.set(db.collection("complaints").document(mc["complaint_id"]), mc)
+    for mw in build_linked_metro_work_orders():
+        batch.set(db.collection("work_orders").document(mw["work_id"]), mw)
+    rpt = build_linked_metro_audit_report()
+    batch.set(db.collection("audit_reports").document(rpt["report_id"]), rpt)
+    logger.info("Seeded Metro & Smart Parking synthetic demo collections")
+
+
 def run():
     batch = db.batch()
     seed_complaints(batch, 150)
     seed_work_orders(batch, 80)
     seed_permits(batch, 40)
     seed_contractors(batch, 15)
+    seed_metro_and_parking(batch)
     batch.commit()
     logger.info("All synthetic data seeded successfully")
 

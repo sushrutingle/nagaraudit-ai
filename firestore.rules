@@ -128,5 +128,35 @@ service cloud.firestore {
       allow read: if isAuthenticated();
       allow write: if isOfficerOrAdmin();
     }
+
+    // ==================== METRO STATIONS & INFRA PASSPORTS ====================
+    match /metro_stations/{stationId} {
+      allow read: if true;
+      allow write: if isOfficerOrAdmin();
+    }
+
+    match /station_infra_profiles/{profileId} {
+      allow read: if true;
+      allow write: if isOfficerOrAdmin();
+    }
+
+    // ==================== SMART PARKING & OBSTRUCTIONS ====================
+    match /parking_locations/{parkingId} {
+      allow read: if true;
+      allow write: if isOfficerOrAdmin();
+    }
+
+    match /parking_status_reports/{reportId} {
+      allow read: if true;
+      allow create: if isAuthenticated();
+      allow update, delete: if isOfficerOrAdmin();
+    }
+
+    match /parking_obstruction_reports/{reportId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isOfficerOrAdmin();
+      allow delete: if isAdmin();
+    }
   }
 }

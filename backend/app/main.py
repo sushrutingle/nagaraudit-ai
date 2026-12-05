@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.core.logging import logger
 from app.core.rate_limit import rate_limit_middleware
-from app.api import auth, complaints, work_orders, permits, dashboard, contractors, reports, photos, dpdp
+from app.api import auth, complaints, work_orders, permits, dashboard, contractors, reports, photos, dpdp, metro, parking
 from app.core.database import db as firestore_db
 from app.services.storage_service import storage_service
 from app.services.gemini_service import gemini_service
@@ -12,7 +12,7 @@ import os
 app = FastAPI(title="NagarAudit AI API", version="1.0.0")
 
 # CORS - restrict to production domain, allow localhost for dev
-allowed_origins = os.environ.get("ALLOWED_ORIGINS", "http://localhost:3000,http://localhost:5173").split(",")
+allowed_origins = [o.strip() for o in settings.ALLOWED_ORIGINS.split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
@@ -32,12 +32,22 @@ app.include_router(contractors.router)
 app.include_router(reports.router)
 app.include_router(photos.router)
 app.include_router(dpdp.router)
+app.include_router(metro.router)
+app.include_router(parking.router)
 
 
 @app.on_event("startup")
 async def validate_environment():
     """Validate required environment variables on startup."""
-    required = ["GEMINI_API_KEY", "FIREBASE_PROJECT_ID", "FIREBASE_PRIVATE_KEY", "FIREBASE_CLIENT_EMAIL"]
+    required = [
+        "GEMINI_API_KEY",
+        "FIREBASE_PROJECT_ID",
+        "FIREBASE_PRIVATE_KEY",
+        "FIREBASE_CLIENT_EMAIL",
+        "CLOUDINARY_CLOUD_NAME",
+        "CLOUDINARY_API_KEY",
+        "CLOUDINARY_API_SECRET",
+    ]
     missing = [r for r in required if not getattr(settings, r, None)]
     if missing:
         logger.error(f"Missing required environment variables: {missing}")
@@ -57,12 +67,11 @@ async def health():
     except Exception as e:
         deps["firestore"] = f"unhealthy: {str(e)}"
 
-    # Check GCS
+    # Check Cloudinary
     try:
-        storage_service.bucket.exists()
-        deps["gcs"] = "healthy"
+        deps["cloudinary"] = "healthy" if storage_service.ping() else "unhealthy: ping failed"
     except Exception as e:
-        deps["gcs"] = f"unhealthy: {str(e)}"
+        deps["cloudinary"] = f"unhealthy: {str(e)}"
 
     # Check Gemini
     try:

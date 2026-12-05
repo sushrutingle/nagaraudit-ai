@@ -1,5 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import { useI18n } from '../utils/i18n';
 
 const MOCK_WORK_ORDERS = [
   { id: 'PMC-RW-2024-045', road: 'Karve Road', type: 'Pothole Repair', contractor: 'Sahyadri Infra', status: 'IN_PROGRESS', progress: 65, due: 'Jul 25' },
@@ -10,18 +11,19 @@ const MOCK_WORK_ORDERS = [
 ];
 
 export default function WorkOrders() {
+  const { tr } = useI18n();
   const [workOrders] = React.useState(MOCK_WORK_ORDERS);
 
   return (
     <div className="p-6 md:p-8 space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Work Orders</h1>
-          <p className="text-slate-500 mt-1">Track repair and construction work across Pune</p>
+          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">{tr('Work Orders')}</h1>
+          <p className="text-slate-500 mt-1">{tr('Track repair and construction work across Pune')}</p>
         </div>
         <NavLink to="/complaints/new" className="px-5 py-2.5 bg-indigo-700 text-white rounded-xl text-sm font-medium shadow-sm shadow-indigo-200/50 hover:bg-indigo-800 transition-all flex items-center gap-2">
           <span className="text-sm">+</span>
-          <span>Create Work Order</span>
+          <span>{tr('Create Work Order')}</span>
         </NavLink>
       </div>
 
@@ -30,14 +32,14 @@ export default function WorkOrders() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-slate-200">
-                <th className="table-header">ID</th>
-                <th className="table-header">Road</th>
-                <th className="table-header">Type</th>
-                <th className="table-header">Contractor</th>
-                <th className="table-header">Status</th>
-                <th className="table-header">Progress</th>
-                <th className="table-header">Due</th>
-                <th className="table-header text-right">Action</th>
+                <th className="table-header">{tr('ID')}</th>
+                <th className="table-header">{tr('Road')}</th>
+                <th className="table-header">{tr('Work Type')}</th>
+                <th className="table-header">{tr('Contractor')}</th>
+                <th className="table-header">{tr('Status')}</th>
+                <th className="table-header">{tr('Progress')}</th>
+                <th className="table-header">{tr('Due')}</th>
+                <th className="table-header text-right">{tr('Action')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -48,7 +50,7 @@ export default function WorkOrders() {
                   <td className="table-cell text-sm text-slate-700">{w.type}</td>
                   <td className="table-cell text-sm text-slate-700">{w.contractor}</td>
                   <td className="table-cell">
-                    <span className="badge border-slate-100 bg-slate-50 text-slate-700">{w.status.replace('_', ' ')}</span>
+                    <span className="badge border-slate-100 bg-slate-50 text-slate-700">{tr(w.status)}</span>
                   </td>
                   <td className="table-cell">
                     <div className="w-full bg-slate-200 rounded-full h-2">
@@ -58,7 +60,7 @@ export default function WorkOrders() {
                   </td>
                   <td className="table-cell text-sm text-slate-700">{w.due}</td>
                   <td className="table-cell text-right">
-                    <NavLink to={`/work-orders/${w.id}`} className="text-indigo-700 font-medium text-sm hover:underline">View &#8594;</NavLink>
+                    <NavLink to={`/work-orders/${w.id}`} className="text-indigo-700 font-medium text-sm hover:underline">{tr('View Details')} &#8594;</NavLink>
                   </td>
                 </tr>
               ))}

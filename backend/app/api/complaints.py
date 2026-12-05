@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Request, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, status, Request, UploadFile, File, Query, Form
 from app.core.security import get_current_user, require_role
 from app.services.firestore_service import FirestoreService
 from app.services.gemini_service import gemini_service
@@ -41,6 +41,60 @@ SLA_CONFIG = {
 }
 
 
+@router.post("/transcribe-audio")
+async def transcribe_complaint_audio(
+    file: UploadFile = File(...),
+    language: str = Query(default="auto"),
+):
+    audio_bytes = await file.read()
+    if not audio_bytes:
+        raise HTTPException(status_code=400, detail="Empty audio file")
+    try:
+        transcript = await gemini_service.transcribe_audio(
+            audio_bytes=audio_bytes,
+            mime_type=file.content_type or "audio/webm",
+            language=language,
+        )
+        return {"transcript": transcript}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Audio transcription failed: {str(e)}")
+
+
+@router.post("/analyze-photo")
+async def analyze_complaint_photo(
+    file: UploadFile = File(...),
+    selected_category: str = Form(default=""),
+    description: str = Form(default=""),
+):
+    from app.utils.image_processor import validate_image
+
+    image_bytes = await file.read()
+    if not image_bytes or not validate_image(image_bytes):
+        raise HTTPException(status_code=400, detail="Invalid or empty image file")
+
+    cloudinary_url = None
+    try:
+        blob_name = f"complaints/preview/{uuid.uuid4().hex}"
+        cloudinary_url = storage_service.upload_file(
+            image_bytes,
+            blob_name,
+            file.content_type or "image/jpeg",
+        )
+    except Exception as upload_err:
+        logger.warning(f"Optional Cloudinary upload skipped during photo analysis: {str(upload_err)}")
+
+    try:
+        analysis = await gemini_service.analyze_complaint_image(
+            image_bytes=image_bytes,
+            mime_type=file.content_type or "image/jpeg",
+            selected_category=selected_category,
+            description=description,
+        )
+        return {**analysis, "cloudinary_url": cloudinary_url}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Image analysis failed: {str(e)}")
+
+
 @router.post("", response_model=ComplaintResponse)
 async def create_complaint(
     complaint: ComplaintCreate,
@@ -65,7 +119,7 @@ async def create_complaint(
             "name": current_user.get("name", "Citizen"),
             "phone": current_user.get("phone"),
         },
-        "photos": complaint.photo_urls,
+        "photos": [storage_service.get_image_url(p) for p in complaint.photo_urls],
         "assigned_department": DEPARTMENT_MAP.get(category, "ROAD_DEPT"),
         "assigned_officer_uid": None,
         "sla_deadline": sla_deadline,

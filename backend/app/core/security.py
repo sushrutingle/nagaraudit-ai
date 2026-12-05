@@ -1,14 +1,14 @@
-from fastapi import Request, HTTPException, status
+from fastapi import Request, HTTPException, status, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from app.core.firebase import verify_firebase_token
 from app.core.logging import logger
 
-security = HTTPBearer()
+security = HTTPBearer(auto_error=False)
 
 
 async def get_current_user(
     request: Request,
-    credentials: HTTPAuthorizationCredentials = None,
+    credentials: HTTPAuthorizationCredentials | None = Depends(security),
 ):
     if credentials is None:
         raise HTTPException(
@@ -27,6 +27,17 @@ async def get_current_user(
             detail="Invalid authentication token",
             headers={"WWW-Authenticate": "Bearer"},
         )
+
+
+async def get_optional_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(security),
+) -> dict:
+    if credentials is None:
+        return {"uid": "demo-passenger", "name": "Demo User", "role": "CITIZEN"}
+    try:
+        return verify_firebase_token(credentials.credentials)
+    except Exception:
+        return {"uid": "demo-passenger", "name": "Demo User", "role": "CITIZEN"}
 
 
 def require_role(allowed_roles: list):

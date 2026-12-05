@@ -3,6 +3,7 @@ from app.core.security import get_current_user, require_role
 from app.services.firestore_service import FirestoreService
 from app.services.gemini_service import gemini_service
 from app.core.database import db
+from app.schemas import ReportGenerateRequest
 import uuid
 from datetime import datetime, timezone
 

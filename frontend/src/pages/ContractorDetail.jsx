@@ -1,5 +1,6 @@
 import React from 'react';
 import { useParams, NavLink } from 'react-router-dom';
+import { useI18n } from '../utils/i18n';
 
 const MOCK_CONTRACTOR = {
   id: 'CONT-001',
@@ -26,18 +27,19 @@ const MOCK_CONTRACTOR = {
 };
 
 export default function ContractorDetail() {
+  const { tr } = useI18n();
   const { id } = useParams();
 
   return (
     <div className="p-6 md:p-8 space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Contractor Profile</h1>
+          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">{tr('Contractor Profile')}</h1>
           <p className="text-slate-500 mt-1">{MOCK_CONTRACTOR.name}</p>
         </div>
         <NavLink to="/contractors" className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2">
           <span className="text-sm">&#8592;</span>
-          <span>Back to Contractors</span>
+          <span>{tr('Back to Contractors')}</span>
         </NavLink>
       </div>
 
@@ -53,45 +55,45 @@ export default function ContractorDetail() {
             </div>
           </div>
           <div className="px-4 py-2 rounded-xl border border-slate-200 bg-white">
-            <span className="label text-slate-500">Contact</span>
+            <span className="label text-slate-500">{tr('Contact')}</span>
             <p className="text-sm text-slate-800">{MOCK_CONTRACTOR.phone}</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="p-4 bg-white rounded-xl border border-slate-200">
-            <p className="label">Performance Score</p>
+            <p className="label">{tr('Performance Score')}</p>
             <p className="text-2xl font-bold text-slate-900">{MOCK_CONTRACTOR.score}</p>
           </div>
           <div className="p-4 bg-white rounded-xl border border-slate-200">
-            <p className="label">Total Works</p>
+            <p className="label">{tr('Total Works')}</p>
             <p className="text-2xl font-bold text-slate-900">{MOCK_CONTRACTOR.total_works}</p>
           </div>
           <div className="p-4 bg-white rounded-xl border border-slate-200">
-            <p className="label">Completed</p>
+            <p className="label">{tr('Completed')}</p>
             <p className="text-2xl font-bold text-slate-900">{MOCK_CONTRACTOR.completed}</p>
           </div>
           <div className="p-4 bg-white rounded-xl border border-slate-200">
-            <p className="label">Total Value</p>
+            <p className="label">{tr('Total Value')}</p>
             <p className="text-sm font-bold text-slate-900">{MOCK_CONTRACTOR.total_value}</p>
           </div>
         </div>
 
         <div className="mt-6 grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="p-4 bg-white rounded-xl border border-slate-200">
-            <p className="label">Avg Delay</p>
+            <p className="label">{tr('Avg Delay')}</p>
             <p className="text-sm font-bold text-slate-900">{MOCK_CONTRACTOR.avg_delay}</p>
           </div>
           <div className="p-4 bg-white rounded-xl border border-slate-200">
-            <p className="label">Repeat Rate</p>
+            <p className="label">{tr('Repeat Rate')}</p>
             <p className="text-sm font-bold text-slate-900">{MOCK_CONTRACTOR.repeat_rate}</p>
           </div>
           <div className="p-4 bg-white rounded-xl border border-slate-200">
-            <p className="label">SLA Compliance</p>
+            <p className="label">{tr('SLA Compliance')}</p>
             <p className="text-sm font-bold text-slate-900">{MOCK_CONTRACTOR.sla_compliance}</p>
           </div>
           <div className="p-4 bg-white rounded-xl border border-slate-200">
-            <p className="label">AI Flag Rate</p>
+            <p className="label">{tr('AI Flag Rate')}</p>
             <p className="text-sm font-bold text-slate-900">{MOCK_CONTRACTOR.ai_flag_rate}</p>
           </div>
         </div>

@@ -3,6 +3,7 @@ from app.core.security import get_current_user, require_role
 from app.services.firestore_service import FirestoreService
 from app.core.database import db
 from app.core.logging import logger
+from app.services.metro_parking_service import metro_parking_service
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
@@ -18,6 +19,8 @@ async def get_stats(current_user: dict = Depends(get_current_user)):
     flagged = [w for w in work_orders if w.get("status") == "FLAGGED"]
     active_conflicts = [p for p in permits if p.get("status") == "CONFLICT_DETECTED"]
 
+    metro_overview = metro_parking_service.get_dashboard_overview()
+
     return {
         "total_complaints": len(complaints),
         "open_complaints": len(open_complaints),
@@ -27,9 +30,12 @@ async def get_stats(current_user: dict = Depends(get_current_user)):
         "ai_flagged_repairs": len(flagged),
         "active_conflicts": len(active_conflicts),
         "warranties_expiring_30d": 0,
-        "recurring_failure_locations": 0,
+        "recurring_failure_locations": metro_overview["summary"]["recurring_cluster_count"],
         "avg_resolution_days": 11.3,
         "sla_compliance_rate": 0.78,
+        "metro_stations_count": metro_overview["summary"]["total_stations"],
+        "parking_bays_count": metro_overview["summary"]["total_parking_bays"],
+        "parking_obstruction_reports": metro_overview["summary"]["total_obstruction_reports"],
     }
 
 
@@ -59,6 +65,26 @@ async def get_map_data(current_user: dict = Depends(get_current_user)):
             "lng": loc.get("lng"),
             "category": w.get("type"),
             "status": w.get("status"),
+        })
+    for s in metro_parking_service.list_stations():
+        loc = s.get("location", {})
+        markers.append({
+            "id": s.get("station_id"),
+            "type": "metro_station",
+            "lat": loc.get("lat"),
+            "lng": loc.get("lng"),
+            "category": s.get("name"),
+            "status": s.get("line"),
+        })
+    for p in metro_parking_service.list_parking_locations():
+        loc = p.get("location", {})
+        markers.append({
+            "id": p.get("parking_id"),
+            "type": "parking_location",
+            "lat": loc.get("lat"),
+            "lng": loc.get("lng"),
+            "category": p.get("parking_type"),
+            "status": p.get("availability_status"),
         })
     return {"markers": markers}
 

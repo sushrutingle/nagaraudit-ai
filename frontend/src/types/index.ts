@@ -174,3 +174,53 @@ export interface AuthState {
   isAuthenticated: boolean;
   isLoading: boolean;
 }
+
+export interface MetroStation {
+  station_id: string;
+  name: string;
+  name_mr?: string;
+  line: string;
+  location: Location;
+  nearby_access_roads: string[];
+  data_source: string;
+  is_synthetic: boolean;
+  counts?: { open: number; resolved: number; verification_pending: number };
+  parking_count?: number;
+  obstruction_reports_count?: number;
+  data_provenance?: string;
+}
+
+export interface ParkingLocation {
+  parking_id: string;
+  station_id: string;
+  name: string;
+  name_mr?: string;
+  parking_type: "two_wheeler" | "four_wheeler" | "mixed" | "other";
+  location: Location;
+  capacity?: number | null;
+  fee_info?: string | null;
+  availability_status: "AVAILABLE" | "FULL" | "UNKNOWN";
+  last_updated?: string | null;
+  last_updated_by?: string | null;
+  is_verified_source: boolean;
+  is_synthetic: boolean;
+  data_provenance?: string;
+  notes?: string;
+}
+
+export interface ParkingObstructionReport {
+  report_id: string;
+  station_id: string;
+  parking_id?: string | null;
+  location: Location;
+  description: string;
+  photo_urls: string[];
+  ai_analysis?: Record<string, any>;
+  human_review_status: "PENDING_HUMAN_REVIEW" | "CONFIRMED_BY_OFFICER" | "DISMISSED";
+  linked_complaint_id?: string;
+  linked_audit_report_id?: string;
+  cluster_key?: string;
+  is_synthetic: boolean;
+  data_provenance?: string;
+  created_at: string;
+}

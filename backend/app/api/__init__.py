@@ -1,4 +1,4 @@
-from app.api import auth, complaints, work_orders, permits, dashboard, contractors, reports, photos, dpdp
+from app.api import auth, complaints, work_orders, permits, dashboard, contractors, reports, photos, dpdp, metro, parking
 
 __all__ = [
     "auth",
@@ -10,4 +10,6 @@ __all__ = [
     "reports",
     "photos",
     "dpdp",
+    "metro",
+    "parking",
 ]

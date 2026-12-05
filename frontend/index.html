@@ -12,14 +12,21 @@
     <script type="module" src="/src/main.jsx"></script>
     <script>
       if ('serviceWorker' in navigator) {
+        const isLocalDev = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js')
-            .then((registration) => {
-              console.log('SW registered: ', registration);
-            })
-            .catch((registrationError) => {
-              console.log('SW registration failed: ', registrationError);
+          if (isLocalDev) {
+            navigator.serviceWorker.getRegistrations().then((registrations) => {
+              registrations.forEach((r) => r.unregister());
             });
+          } else {
+            navigator.serviceWorker.register('/sw.js')
+              .then((registration) => {
+                console.log('SW registered: ', registration);
+              })
+              .catch((registrationError) => {
+                console.log('SW registration failed: ', registrationError);
+              });
+          }
         });
       }
     </script>

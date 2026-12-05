@@ -1,5 +1,7 @@
 import React from 'react';
 import { useParams, NavLink } from 'react-router-dom';
+import { useStore } from '../store/useStore';
+import { useI18n } from '../utils/i18n';
 
 const MOCK_COMPLAINT = {
   id: 'PMC-GR-2024-0142',
@@ -27,18 +29,38 @@ const MOCK_COMPLAINT = {
 };
 
 export default function ComplaintDetail() {
+  const { tr } = useI18n();
   const { id } = useParams();
+  const complaints = useStore((state) => state.complaints);
+  const stored = complaints.find((c) => c.id === id);
+  const complaint = stored
+    ? {
+        ...MOCK_COMPLAINT,
+        id: stored.id,
+        category: stored.category,
+        description: stored.desc,
+        priority: stored.priority,
+        status: stored.status,
+        location: {
+          road: stored.road,
+          ward: stored.ward,
+          address: `${stored.road}, ${stored.ward}, Pune`,
+        },
+        ai_classification: stored.ai_classification || MOCK_COMPLAINT.ai_classification,
+        photos: stored.photos || [],
+      }
+    : { ...MOCK_COMPLAINT, photos: [] };
 
   return (
     <div className="p-6 md:p-8 space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Complaint Detail</h1>
-          <p className="text-slate-500 mt-1">{MOCK_COMPLAINT.id}</p>
+          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">{tr('Complaint Detail')}</h1>
+          <p className="text-slate-500 mt-1">{complaint.id}</p>
         </div>
         <NavLink to="/complaints" className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2">
           <span className="text-sm">&#8592;</span>
-          <span>Back to Complaints</span>
+          <span>{tr('Back to Complaints')}</span>
         </NavLink>
       </div>
 
@@ -47,30 +69,43 @@ export default function ComplaintDetail() {
           <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm mb-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <p className="label">Category</p>
-                <p className="text-sm text-slate-800">{MOCK_COMPLAINT.category}</p>
-                <p className="label mt-4">Description</p>
-                <p className="text-sm text-slate-800">{MOCK_COMPLAINT.description}</p>
+                <p className="label">{tr('Category')}</p>
+                <p className="text-sm text-slate-800">{complaint.category}</p>
+                <p className="label mt-4">{tr('Description')}</p>
+                <p className="text-sm text-slate-800">{complaint.description}</p>
               </div>
               <div>
-                <p className="label">Priority</p>
-                <span className="badge border-red-100 bg-red-50 text-red-700">{MOCK_COMPLAINT.priority}</span>
-                <p className="label mt-4">Status</p>
+                <p className="label">{tr('Priority')}</p>
+                <span className="badge border-red-100 bg-red-50 text-red-700">{tr(complaint.priority)}</span>
+                <p className="label mt-4">{tr('Status')}</p>
                 <span className="badge border-amber-100 bg-amber-50 text-amber-700">
-                  {MOCK_COMPLAINT.status.replace('_', ' ')}
+                  {tr(complaint.status)}
                 </span>
-                <p className="label mt-4">Assigned Department</p>
-                <p className="text-sm text-slate-800">{MOCK_COMPLAINT.assigned_department}</p>
-                <p className="label mt-4">Assigned Officer</p>
-                <p className="text-sm text-slate-800">{MOCK_COMPLAINT.assigned_officer}</p>
+                <p className="label mt-4">{tr('Assigned Department')}</p>
+                <p className="text-sm text-slate-800">{complaint.assigned_department}</p>
+                <p className="label mt-4">{tr('Assigned Officer')}</p>
+                <p className="text-sm text-slate-800">{complaint.assigned_officer}</p>
               </div>
             </div>
 
+            {complaint.photos.length > 0 && (
+              <div className="mt-6">
+                <p className="label">{tr('Uploaded Photos')}</p>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {complaint.photos.map((src, idx) => (
+                    <div key={idx} className="rounded-xl overflow-hidden border border-slate-200 aspect-[4/3]">
+                      <img src={src} alt={`Complaint evidence ${idx + 1}`} className="w-full h-full object-cover" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="mt-6">
-              <p className="label">Location</p>
+              <p className="label">{tr('Location')}</p>
               <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-                <p className="text-sm font-medium text-slate-800">{MOCK_COMPLAINT.location.address}</p>
-                <p className="text-xs text-slate-500 mt-1">Ward: {MOCK_COMPLAINT.location.ward}</p>
+                <p className="text-sm font-medium text-slate-800">{complaint.location.address}</p>
+                <p className="text-xs text-slate-500 mt-1">{tr('Ward')}: {complaint.location.ward}</p>
                 <div className="mt-3 h-48 bg-slate-100 rounded-lg border border-slate-200 flex items-center justify-center">
                   <span className="text-xl">&#128205;</span>
                   <span className="ml-2 text-sm text-slate-500">Map preview</span>
@@ -81,7 +116,7 @@ export default function ComplaintDetail() {
 
           <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-bold text-slate-900">Resolution Timeline</h2>
+              <h2 className="text-lg font-bold text-slate-900">{tr('Resolution Timeline')}</h2>
               <span className="text-xs text-slate-400">AI-tracked progress</span>
             </div>
             <div className="space-y-4 relative">
@@ -101,22 +136,22 @@ export default function ComplaintDetail() {
 
         <div className="space-y-6">
           <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-slate-900 mb-4">AI Classification</h2>
+            <h2 className="text-lg font-bold text-slate-900 mb-4">{tr('AI Classification')}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                <p className="label">Category</p>
-                <p className="text-sm text-slate-800">{MOCK_COMPLAINT.ai_classification.category}</p>
+                <p className="label">{tr('Category')}</p>
+                <p className="text-sm text-slate-800">{complaint.ai_classification.category}</p>
               </div>
               <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                <p className="label">Priority</p>
-                <p className="text-sm font-bold text-slate-800">{MOCK_COMPLAINT.ai_classification.priority}</p>
+                <p className="label">{tr('Priority')}</p>
+                <p className="text-sm font-bold text-slate-800">{tr(complaint.ai_classification.priority)}</p>
               </div>
               <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                <p className="label">Confidence</p>
+                <p className="label">{tr('Confidence')}</p>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-slate-800">{MOCK_COMPLAINT.ai_classification.confidence}%</span>
+                  <span className="text-sm font-bold text-slate-800">{complaint.ai_classification.confidence}%</span>
                   <div className="w-full bg-slate-200 rounded-full h-2 mt-1">
-                    <div className="h-full bg-indigo-700 rounded-full" style={{ width: `${MOCK_COMPLAINT.ai_classification.confidence}%` }} />
+                    <div className="h-full bg-indigo-700 rounded-full" style={{ width: `${complaint.ai_classification.confidence}%` }} />
                   </div>
                 </div>
               </div>
@@ -124,7 +159,7 @@ export default function ComplaintDetail() {
           </div>
 
           <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-slate-900 mb-4">Citizen Information</h2>
+            <h2 className="text-lg font-bold text-slate-900 mb-4">{tr('Citizen Information')}</h2>
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-full bg-indigo-700 flex items-center justify-center text-white text-lg font-bold shadow-sm shadow-indigo-200/50">
                 {MOCK_COMPLAINT.citizen.name.charAt(0)}
@@ -137,12 +172,12 @@ export default function ComplaintDetail() {
           </div>
 
           <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-slate-900 mb-4">Related Work Order</h2>
+            <h2 className="text-lg font-bold text-slate-900 mb-4">{tr('Related Work Order')}</h2>
             <div className="p-4 rounded-xl bg-indigo-50 border border-indigo-100">
               <p className="text-sm font-bold text-indigo-800 mb-1">{MOCK_COMPLAINT.related_work}</p>
               <p className="text-xs text-indigo-700">Pothole repair work assigned to Sahyadri Infrastructure.</p>
               <NavLink to={`/work-orders/${MOCK_COMPLAINT.related_work}`} className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-indigo-700 hover:underline">
-                View Work Order <span className="text-xs">&#8594;</span>
+                {tr('View Work Order')} <span className="text-xs">&#8594;</span>
               </NavLink>
             </div>
           </div>
