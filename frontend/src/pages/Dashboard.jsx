@@ -1,7 +1,17 @@
 import React from 'react';
-import { useStore } from '../store/useStore';
-import apiClient from '../services/api';
 import { NavLink } from 'react-router-dom';
+import {
+  AlertTriangle,
+  ClipboardList,
+  Clock,
+  Construction,
+  FileText,
+  Map,
+  RefreshCw,
+  ScanSearch,
+  Wrench,
+} from 'lucide-react';
+import apiClient from '../services/api';
 
 const MOCK_STATS = {
   total_complaints: 1247,
@@ -26,11 +36,11 @@ const MOCK_MAP_MARKERS = [
 ];
 
 const MOCK_DEPT_WORKLOAD = [
-  { name: 'Roads', count: 142, color: 'bg-blue-100 text-blue-700' },
-  { name: 'Water Supply', count: 98, color: 'bg-cyan-100 text-cyan-700' },
-  { name: 'Drainage', count: 67, color: 'bg-green-100 text-green-700' },
-  { name: 'Electrical', count: 45, color: 'bg-amber-100 text-amber-700' },
-  { name: 'Solid Waste', count: 23, color: 'bg-purple-100 text-purple-700' },
+  { name: 'Roads', count: 142 },
+  { name: 'Water Supply', count: 98 },
+  { name: 'Drainage', count: 67 },
+  { name: 'Electrical', count: 45 },
+  { name: 'Solid Waste', count: 23 },
 ];
 
 const MOCK_RECENT_ALERTS = [
@@ -41,144 +51,138 @@ const MOCK_RECENT_ALERTS = [
 
 export default function Dashboard() {
   const [stats, setStats] = React.useState(MOCK_STATS);
-  const [loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        const res = await apiClient.get('/dashboard/stats');
-        setStats(res.data);
-      } catch (err) {
-        // Use mock data
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchStats();
+    apiClient
+      .get('/dashboard/stats')
+      .then((res) => setStats(res.data))
+      .catch(() => {});
   }, []);
 
   const statCards = [
-    { label: 'Total Complaints', value: stats.total_complaints, icon: '📝', color: 'text-primary' },
-    { label: 'Open Complaints', value: stats.open_complaints, icon: '⏳', color: 'text-yellow-600' },
-    { label: 'Overdue SLA', value: stats.overdue_complaints, icon: '⚠️', color: 'text-red-600' },
-    { label: 'AI Flagged Repairs', value: stats.ai_flagged_repairs, icon: '🔍', color: 'text-blue-600' },
-    { label: 'Active Work Orders', value: stats.active_work_orders, icon: '🔧', color: 'text-primary' },
-    { label: 'Active Conflicts', value: stats.active_conflicts, icon: '🚧', color: 'text-red-600' },
+    { label: 'Total Complaints', value: stats.total_complaints, Icon: FileText },
+    { label: 'Open Complaints', value: stats.open_complaints, Icon: Clock },
+    { label: 'Overdue SLA', value: stats.overdue_complaints, Icon: AlertTriangle },
+    { label: 'AI Flagged Repairs', value: stats.ai_flagged_repairs, Icon: ScanSearch },
+    { label: 'Active Work Orders', value: stats.active_work_orders, Icon: Wrench },
+    { label: 'Active Conflicts', value: stats.active_conflicts, Icon: Construction },
   ];
 
   return (
-    React.createElement('div', { className: 'min-h-screen bg-gray-50 md:pl-64 pt-20 p-6' },
-      React.createElement('div', { className: 'flex items-center justify-between mb-8' },
-        React.createElement('div', null,
-          React.createElement('h1', { className: 'text-3xl font-bold text-gray-800' }, 'Municipal Dashboard'),
-          React.createElement('p', { className: 'text-gray-500' }, 'Pune Municipal Corporation — Infrastructure Intelligence')
-        ),
-        React.createElement('div', { className: 'flex gap-3' },
-          React.createElement('button', {
-            onClick: () => window.location.reload(),
-            className: 'px-4 py-2 bg-primary text-white rounded-lg font-medium hover:bg-blue-800 transition-colors flex items-center gap-2',
-          },
-            React.createElement('span', { className: 'text-xl' }, '🔄'),
-            React.createElement('span', null, 'Refresh')
-          ),
-          React.createElement(NavLink, { to: '/complaints/new', className: 'px-6 py-3 bg-white border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 transition-colors' },
-            'New Complaint'
-          )
-        )
-      ),
-      React.createElement('div', { className: 'grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-8' },
-        statCards.map((s, i) =>
-          React.createElement('div', { key: i, className: 'bg-white rounded-2xl border border-gray-200 p-6 shadow-sm' },
-            React.createElement('div', { className: 'flex items-center justify-between mb-4' },
-              React.createElement('span', { className: 'text-2xl' }, s.icon),
-              React.createElement('span', { className: `text-xs font-bold uppercase ${s.color}` }, s.label)
-            ),
-            React.createElement('div', { className: 'text-4xl font-bold text-gray-900' }, s.value)
-          )
-        )
-      ),
-      React.createElement('div', { className: 'grid grid-cols-1 lg:grid-cols-3 gap-8' },
-        React.createElement('div', { className: 'lg:col-span-2 space-y-6' },
-          React.createElement('div', { className: 'bg-white rounded-2xl border border-gray-200 p-6 shadow-sm' },
-            React.createElement('h2', { className: 'text-lg font-bold text-gray-800 mb-4' }, 'Complaint Map'),
-            React.createElement('div', { className: 'h-96 bg-gray-100 rounded-xl border border-gray-200 flex items-center justify-center relative overflow-hidden' },
-              React.createElement('div', { className: 'absolute inset-0 bg-blue-500/10' }),
-              React.createElement('div', { className: 'relative z-10' },
-                MOCK_MAP_MARKERS.map((m, i) =>
-                  React.createElement('div', { key: i, className: `absolute p-2 rounded-full border-2 border-white shadow-md cursor-pointer hover:scale-110 transition-transform`, style: { left: '40%', top: '40%' } },
-                    React.createElement('div', { className: 'w-8 h-8 rounded-full bg-red-500 border-2 border-white flex items-center justify-center text-white text-xs font-bold' }, '!')
-                  )
-                ),
-                React.createElement('div', { className: 'bg-white p-4 rounded-lg shadow-sm border border-gray-200' },
-                  React.createElement('p', { className: 'text-sm font-medium text-gray-800' }, 'Google Map with color-coded markers'),
-                  React.createElement('p', { className: 'text-xs text-gray-500 mt-1' }, `${MOCK_MAP_MARKERS.length} infrastructure markers displayed`)
-                )
-              )
-            )
-          ),
-          React.createElement('div', { className: 'bg-white rounded-2xl border border-gray-200 p-6 shadow-sm' },
-            React.createElement('h2', { className: 'text-lg font-bold text-gray-800 mb-4' }, 'Recent AI Alerts'),
-            React.createElement('div', { className: 'space-y-3' },
-              MOCK_RECENT_ALERTS.map((a, i) =>
-                React.createElement('div', { key: i, className: `p-4 rounded-lg border-l-4 ${a.severity === 'HIGH' ? 'bg-red-50 border-red-500' : 'bg-amber-50 border-amber-500'}` },
-                  React.createElement('div', { className: 'flex justify-between items-start mb-2' },
-                    React.createElement('span', { className: 'text-xs font-bold uppercase' }, a.type),
-                    React.createElement('span', { className: `text-xs font-bold ${a.severity === 'HIGH' ? 'text-red-600' : 'text-amber-600'}` }, a.severity)
-                  ),
-                  React.createElement('p', { className: 'text-sm text-gray-700' }, a.message)
-                )
-              )
-            )
-          )
-        ),
-        React.createElement('div', { className: 'space-y-6' },
-          React.createElement('div', { className: 'bg-white rounded-2xl border border-gray-200 p-6 shadow-sm' },
-            React.createElement('h2', { className: 'text-lg font-bold text-gray-800 mb-4' }, 'Department Workload'),
-            React.createElement('div', { className: 'space-y-3' },
-              MOCK_DEPT_WORKLOAD.map((d, i) =>
-                React.createElement('div', { key: i, className: 'flex items-center justify-between' },
-                  React.createElement('div', { className: 'flex items-center gap-3' },
-                    React.createElement('span', { className: `px-3 py-1 rounded-full text-xs font-bold ${d.color}` }, d.name),
-                    React.createElement('span', { className: 'text-sm text-gray-900 font-medium' }, d.count)
-                  ),
-                  React.createElement('div', { className: 'w-full h-2 bg-gray-200 rounded-full overflow-hidden' },
-                    React.createElement('div', { className: 'h-full bg-primary', style: { width: `${Math.min(100, (d.count / 142) * 100)}%` } })
-                  )
-                )
-              )
-            )
-          ),
-          React.createElement('div', { className: 'bg-white rounded-2xl border border-gray-200 p-6 shadow-sm' },
-            React.createElement('h2', { className: 'text-lg font-bold text-gray-800 mb-4' }, 'Quick Actions'),
-            React.createElement('div', { className: 'grid grid-cols-1 gap-3' },
-              React.createElement(NavLink, { to: '/complaints', className: 'px-4 py-3 bg-white border border-gray-200 rounded-lg text-gray-700 font-medium hover:bg-blue-50 hover:text-primary border-primary transition-colors' },
-                React.createElement('div', { className: 'flex items-center gap-3' },
-                  React.createElement('span', { className: 'text-xl' }, '📋'),
-                  React.createElement('span', null, 'View All Complaints')
-                )
-              ),
-              React.createElement(NavLink, { to: '/work-orders', className: 'px-4 py-3 bg-white border border-gray-200 rounded-lg text-gray-700 font-medium hover:bg-blue-50 hover:text-primary border-primary transition-colors' },
-                React.createElement('div', { className: 'flex items-center gap-3' },
-                  React.createElement('span', { className: 'text-xl' }, '🔧'),
-                  React.createElement('span', null, 'Work Orders')
-                )
-              ),
-              React.createElement(NavLink, { to: '/permits', className: 'px-4 py-3 bg-white border border-gray-200 rounded-lg text-gray-700 font-medium hover:bg-blue-50 hover:text-primary border-primary transition-colors' },
-                React.createElement('div', { className: 'flex items-center gap-3' },
-                  React.createElement('span', { className: 'text-xl' }, '🚧'),
-                  React.createElement('span', null, 'Excavation Permits')
-                )
-              ),
-              React.createElement(NavLink, { to: '/map', className: 'px-4 py-3 bg-white border border-gray-200 rounded-lg text-gray-700 font-medium hover:bg-blue-50 hover:text-primary border-primary transition-colors' },
-                React.createElement('div', { className: 'flex items-center gap-3' },
-                  React.createElement('span', { className: 'text-xl' }, '🗺️'),
-                  React.createElement('span', null, 'Infrastructure Map')
-                )
-              )
-            )
-          )
-        )
-      )
-    )
+    <div className="p-6 md:p-8 space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold text-slate-900">Municipal Dashboard</h1>
+          <p className="text-sm text-slate-500">Pune Municipal Corporation — Infrastructure Intelligence</p>
+        </div>
+        <div className="flex gap-2.5">
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="btn-secondary flex items-center gap-2"
+          >
+            <RefreshCw className="w-4 h-4 text-slate-500" />
+            <span>Refresh</span>
+          </button>
+          <NavLink to="/complaints/new" className="btn-primary">
+            New Complaint
+          </NavLink>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        {statCards.map((s, i) => {
+          const Icon = s.Icon;
+          return (
+            <div key={i} className="card p-5">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs font-medium text-slate-500">{s.label}</span>
+                <div className="w-7 h-7 rounded-lg bg-slate-100/80 border border-slate-200/60 text-slate-600 flex items-center justify-center">
+                  <Icon className="w-3.5 h-3.5" />
+                </div>
+              </div>
+              <div className="text-2xl font-semibold text-slate-900 tabular-nums">{s.value}</div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-6">
+          <div className="card">
+            <h2 className="text-base font-semibold text-slate-900 mb-4">Complaint Map</h2>
+            <div className="h-72 bg-slate-100 rounded-xl border border-slate-200 flex items-center justify-center">
+              <div className="bg-white p-4 rounded-xl border border-slate-200 text-center">
+                <p className="text-sm font-medium text-slate-800">Infrastructure Map Preview</p>
+                <p className="text-xs text-slate-500 mt-1">{MOCK_MAP_MARKERS.length} infrastructure markers</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="card">
+            <h2 className="text-base font-semibold text-slate-900 mb-4">Recent AI Alerts</h2>
+            <div className="space-y-2.5">
+              {MOCK_RECENT_ALERTS.map((a, i) => (
+                <div
+                  key={i}
+                  className={`p-3.5 rounded-xl border ${
+                    a.severity === 'HIGH' ? 'bg-red-50/40 border-red-200/70' : 'bg-slate-50/70 border-slate-200'
+                  }`}
+                >
+                  <div className="flex justify-between items-center mb-1">
+                    <span className="text-xs font-semibold text-slate-800">{a.type}</span>
+                    <span className="text-xs font-medium text-slate-600">{a.severity}</span>
+                  </div>
+                  <p className="text-sm text-slate-700">{a.message}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-6">
+          <div className="card">
+            <h2 className="text-base font-semibold text-slate-900 mb-4">Department Workload</h2>
+            <div className="space-y-3">
+              {MOCK_DEPT_WORKLOAD.map((d, i) => (
+                <div key={i} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-slate-700">{d.name}</span>
+                    <span className="text-slate-500 tabular-nums">{d.count}</span>
+                  </div>
+                  <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div className="h-full bg-indigo-600" style={{ width: `${Math.min(100, (d.count / 142) * 100)}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="card">
+            <h2 className="text-base font-semibold text-slate-900 mb-4">Quick Actions</h2>
+            <div className="space-y-2">
+              {[
+                { to: '/complaints', label: 'View All Complaints', Icon: ClipboardList },
+                { to: '/work-orders', label: 'Work Orders', Icon: Wrench },
+                { to: '/permits', label: 'Excavation Permits', Icon: Construction },
+                { to: '/map', label: 'Infrastructure Map', Icon: Map },
+              ].map((item) => {
+                const Icon = item.Icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-slate-200/80 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+                  >
+                    <Icon className="w-4 h-4 text-slate-500" />
+                    <span>{item.label}</span>
+                  </NavLink>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

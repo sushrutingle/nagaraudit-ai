@@ -1,5 +1,14 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  CheckCircle2,
+  ClipboardList,
+  LayoutDashboard,
+  Mic,
+  MicOff,
+} from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { useI18n } from '../utils/i18n';
 
@@ -457,8 +466,8 @@ export default function SubmitComplaint() {
             <h1 className="text-3xl font-bold text-slate-900 tracking-tight">{tr('Report New Issue')}</h1>
             <p className="text-slate-500 mt-1">{tr("Help us improve Pune's infrastructure")}</p>
           </div>
-          <NavLink to="/complaints" className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2">
-            <span className="text-sm">&#8592;</span>
+          <NavLink to="/complaints" className="btn-secondary flex items-center gap-2">
+            <ArrowLeft className="w-4 h-4 text-slate-500" strokeWidth={1.75} />
             <span>{tr('Back to Complaints')}</span>
           </NavLink>
         </div>
@@ -506,13 +515,17 @@ export default function SubmitComplaint() {
                   <button
                     type="button"
                     onClick={() => toggleVoiceInput('description')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors ${
                       listeningTarget === 'description'
-                        ? 'bg-red-600 text-white animate-pulse shadow-sm'
-                        : 'bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100'
+                        ? 'bg-red-600 text-white'
+                        : 'bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200/70'
                     }`}
                   >
-                    <span>&#127908;</span>
+                    {listeningTarget === 'description' ? (
+                      <MicOff className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    ) : (
+                      <Mic className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    )}
                     <span>
                       {listeningTarget === 'description' ? tr('Stop Listening') : tr('Speak Complaint')}
                     </span>
@@ -532,8 +545,9 @@ export default function SubmitComplaint() {
               />
               {listeningTarget === 'description' && (
                 <div className="mt-2 px-3 py-2 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 flex items-center justify-between gap-2">
-                  <span className="font-medium">
-                    &#9679; {tr('Listening... Speak now')}
+                  <span className="font-medium inline-flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
+                    <span>{tr('Listening... Speak now')}</span>
                   </span>
                 </div>
               )}
@@ -555,13 +569,17 @@ export default function SubmitComplaint() {
                     type="button"
                     onClick={() => toggleVoiceInput('location')}
                     title={tr('Speak Location')}
-                    className={`px-2 py-0.5 rounded-md text-[11px] font-semibold flex items-center gap-1 transition-colors ${
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-medium flex items-center gap-1 transition-colors ${
                       listeningTarget === 'location'
-                        ? 'bg-red-600 text-white animate-pulse'
-                        : 'bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'
+                        ? 'bg-red-600 text-white'
+                        : 'bg-slate-100 text-slate-700 border border-slate-200/80 hover:bg-slate-200/70'
                     }`}
                   >
-                    <span>&#127908;</span>
+                    {listeningTarget === 'location' ? (
+                      <MicOff className="w-3 h-3" strokeWidth={1.75} />
+                    ) : (
+                      <Mic className="w-3 h-3" strokeWidth={1.75} />
+                    )}
                     <span>{listeningTarget === 'location' ? tr('Stop Listening') : tr('Speak Location')}</span>
                   </button>
                 </div>
@@ -713,8 +731,13 @@ export default function SubmitComplaint() {
                       <div className={`p-4 rounded-xl border ${cardStyle} space-y-2`}>
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-bold">
-                              {!isIssue ? '⚠' : matchesCategory ? '✓' : '⚠'} {badgeText}
+                            <span className="text-sm font-semibold inline-flex items-center gap-1.5">
+                              {!isIssue || !matchesCategory ? (
+                                <AlertTriangle className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                              ) : (
+                                <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                              )}
+                              <span>{badgeText}</span>
                             </span>
                             {photoAnalysis.detected_label && (
                               <span className="px-2 py-0.5 rounded-full bg-white/80 text-xs font-semibold border border-current/20">
@@ -782,9 +805,9 @@ export default function SubmitComplaint() {
           <button
             type="button"
             onClick={() => setStep(1)}
-            className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+            className="btn-secondary flex items-center gap-2"
           >
-            <span className="text-sm">&#8592;</span>
+            <ArrowLeft className="w-4 h-4 text-slate-500" strokeWidth={1.75} />
             <span>{tr('Back')}</span>
           </button>
         </div>
@@ -848,23 +871,23 @@ export default function SubmitComplaint() {
   return (
     <div className="p-6 md:p-8 max-w-lg mx-auto space-y-6">
       <div className="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm text-center">
-        <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center text-3xl mx-auto mb-4">
-          <span className="text-emerald-700 text-2xl">&#10003;</span>
+        <div className="w-14 h-14 bg-emerald-50 border border-emerald-200 rounded-full flex items-center justify-center mx-auto mb-4">
+          <CheckCircle2 className="w-7 h-7 text-emerald-600" strokeWidth={1.75} />
         </div>
-        <h2 className="text-2xl font-bold text-slate-900 mb-2">{tr('Complaint Submitted')}</h2>
+        <h2 className="text-2xl font-semibold text-slate-900 mb-2">{tr('Complaint Submitted')}</h2>
         <p className="text-slate-500 mb-6">{tr('Your issue has been reported to the municipal department.')}</p>
-        <div className="bg-slate-50 rounded-xl p-4 mb-6 border border-slate-100">
+        <div className="bg-slate-50 rounded-xl p-4 mb-6 border border-slate-200/80">
           <p className="label">{tr('Complaint ID')}</p>
-          <p className="text-sm font-mono text-slate-900">{submittedId}</p>
+          <p className="text-sm font-mono font-semibold text-slate-900">{submittedId}</p>
         </div>
         <p className="text-sm text-slate-600 mb-6">{tr("You'll receive updates as your complaint is assigned and resolved.")}</p>
         <div className="flex gap-3 justify-center">
-          <NavLink to="/complaints" className="px-6 py-3 bg-white border border-slate-200 rounded-xl font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2">
-            <span className="text-sm">&#128204;</span>
+          <NavLink to="/complaints" className="btn-secondary flex items-center gap-2">
+            <ClipboardList className="w-4 h-4 text-slate-500" strokeWidth={1.75} />
             <span>{tr('Track Complaints')}</span>
           </NavLink>
-          <NavLink to="/" className="px-6 py-3 bg-indigo-700 text-white rounded-xl font-medium shadow-sm shadow-indigo-200/50 hover:bg-indigo-800 transition-all flex items-center gap-2">
-            <span className="text-sm">&#127968;</span>
+          <NavLink to="/" className="btn-primary flex items-center gap-2">
+            <LayoutDashboard className="w-4 h-4" strokeWidth={1.75} />
             <span>{tr('Back to Dashboard')}</span>
           </NavLink>
         </div>

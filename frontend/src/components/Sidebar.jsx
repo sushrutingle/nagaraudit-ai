@@ -1,107 +1,183 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import {
+  Building2,
+  ClipboardList,
+  Construction,
+  FilePlus2,
+  FileText,
+  Landmark,
+  LayoutDashboard,
+  LogOut,
+  Map,
+  Repeat,
+  Settings,
+  ParkingSquare,
+  TrainFront,
+  Wrench,
+  X,
+} from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { getTranslations } from '../utils/i18n';
 
+const ICON_MAP = {
+  dashboard: LayoutDashboard,
+  complaints: FileText,
+  myComplaints: FileText,
+  newComplaint: FilePlus2,
+  workOrders: Wrench,
+  myWorkOrders: Wrench,
+  permits: Construction,
+  contractors: Building2,
+  myProfile: Building2,
+  map: Map,
+  metro: TrainFront,
+  parking: ParkingSquare,
+  reports: ClipboardList,
+  recurring: Repeat,
+  settings: Settings,
+};
+
 const NAV_ITEMS = {
   ADMIN: [
-    { path: '/dashboard', key: 'dashboard', icon: '📊' },
-    { path: '/complaints', key: 'complaints', icon: '📝' },
-    { path: '/complaints/new', key: 'newComplaint', icon: '➕' },
-    { path: '/work-orders', key: 'workOrders', icon: '🔧' },
-    { path: '/permits', key: 'permits', icon: '🚧' },
-    { path: '/contractors', key: 'contractors', icon: '🏗️' },
-    { path: '/map', key: 'map', icon: '🗺️' },
-    { path: '/metro', key: 'metro', icon: '🚇' },
-    { path: '/parking', key: 'parking', icon: '🅿️' },
-    { path: '/reports', key: 'reports', icon: '📋' },
-    { path: '/analytics/recurring', key: 'recurring', icon: '🔄' },
-    { path: '/settings', key: 'settings', icon: '⚙️' },
+    { path: '/dashboard', key: 'dashboard' },
+    { path: '/complaints', key: 'complaints' },
+    { path: '/complaints/new', key: 'newComplaint' },
+    { path: '/work-orders', key: 'workOrders' },
+    { path: '/permits', key: 'permits' },
+    { path: '/contractors', key: 'contractors' },
+    { path: '/map', key: 'map' },
+    { path: '/metro', key: 'metro' },
+    { path: '/parking', key: 'parking' },
+    { path: '/reports', key: 'reports' },
+    { path: '/analytics/recurring', key: 'recurring' },
+    { path: '/settings', key: 'settings' },
   ],
   DEPARTMENT_OFFICER: [
-    { path: '/dashboard', key: 'dashboard', icon: '📊' },
-    { path: '/complaints', key: 'complaints', icon: '📝' },
-    { path: '/complaints/new', key: 'newComplaint', icon: '➕' },
-    { path: '/work-orders', key: 'workOrders', icon: '🔧' },
-    { path: '/permits', key: 'permits', icon: '🚧' },
-    { path: '/map', key: 'map', icon: '🗺️' },
-    { path: '/metro', key: 'metro', icon: '🚇' },
-    { path: '/parking', key: 'parking', icon: '🅿️' },
-    { path: '/reports', key: 'reports', icon: '📋' },
-    { path: '/analytics/recurring', key: 'recurring', icon: '🔄' },
+    { path: '/dashboard', key: 'dashboard' },
+    { path: '/complaints', key: 'complaints' },
+    { path: '/complaints/new', key: 'newComplaint' },
+    { path: '/work-orders', key: 'workOrders' },
+    { path: '/permits', key: 'permits' },
+    { path: '/map', key: 'map' },
+    { path: '/metro', key: 'metro' },
+    { path: '/parking', key: 'parking' },
+    { path: '/reports', key: 'reports' },
+    { path: '/analytics/recurring', key: 'recurring' },
   ],
   ROAD_INSPECTOR: [
-    { path: '/dashboard', key: 'dashboard', icon: '📊' },
-    { path: '/complaints', key: 'complaints', icon: '📝' },
-    { path: '/work-orders', key: 'workOrders', icon: '🔧' },
-    { path: '/map', key: 'map', icon: '🗺️' },
-    { path: '/metro', key: 'metro', icon: '🚇' },
-    { path: '/parking', key: 'parking', icon: '🅿️' },
-    { path: '/reports', key: 'reports', icon: '📋' },
+    { path: '/dashboard', key: 'dashboard' },
+    { path: '/complaints', key: 'complaints' },
+    { path: '/work-orders', key: 'workOrders' },
+    { path: '/map', key: 'map' },
+    { path: '/metro', key: 'metro' },
+    { path: '/parking', key: 'parking' },
+    { path: '/reports', key: 'reports' },
   ],
   CONTRACTOR: [
-    { path: '/dashboard', key: 'dashboard', icon: '📊' },
-    { path: '/work-orders', key: 'myWorkOrders', icon: '🔧' },
-    { path: '/contractors', key: 'myProfile', icon: '🏗️' },
+    { path: '/dashboard', key: 'dashboard' },
+    { path: '/work-orders', key: 'myWorkOrders' },
+    { path: '/contractors', key: 'myProfile' },
   ],
   CITIZEN: [
-    { path: '/dashboard', key: 'dashboard', icon: '📊' },
-    { path: '/complaints', key: 'myComplaints', icon: '📝' },
-    { path: '/complaints/new', key: 'newComplaint', icon: '➕' },
-    { path: '/metro', key: 'metro', icon: '🚇' },
-    { path: '/parking', key: 'parking', icon: '🅿️' },
-    { path: '/map', key: 'map', icon: '🗺️' },
+    { path: '/dashboard', key: 'dashboard' },
+    { path: '/complaints', key: 'myComplaints' },
+    { path: '/complaints/new', key: 'newComplaint' },
+    { path: '/metro', key: 'metro' },
+    { path: '/parking', key: 'parking' },
+    { path: '/map', key: 'map' },
   ],
 };
 
-export default function Sidebar({ user, roleConfig, logout }) {
+export default function Sidebar({ user, roleConfig, logout, mobileOpen = false, onClose }) {
   const language = useStore((state) => state.language);
   const t = getTranslations(language);
   const items = NAV_ITEMS[user?.role || 'CITIZEN'] || NAV_ITEMS.CITIZEN;
   const roleLabel = t.roles[user?.role] || roleConfig.label;
 
   return (
-    <aside className="fixed left-0 top-0 h-full w-64 bg-slate-900 text-white transform -translate-x-full md:translate-x-0 z-50 flex flex-col">
-      <div className="p-6 border-b border-slate-800">
-        <div className="flex items-center gap-2 mb-2">
-          <span className="text-2xl">🏛️</span>
-          <span className="text-xl font-bold tracking-tight">{t.brandTitle}</span>
+    <>
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 bg-slate-950/50 backdrop-blur-[1px] z-40 md:hidden"
+          onClick={onClose}
+          aria-hidden="true"
+        />
+      )}
+      <aside
+        className={`fixed left-0 top-0 h-full w-64 bg-slate-900 text-slate-100 border-r border-slate-800 transform transition-transform duration-200 z-50 flex flex-col ${
+          mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+        }`}
+      >
+        <div className="px-5 py-5 border-b border-slate-800/90">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700/80 flex items-center justify-center text-indigo-400">
+                <Landmark className="w-4 h-4" strokeWidth={1.8} />
+              </div>
+              <div>
+                <span className="text-base font-semibold tracking-tight text-white block leading-none">
+                  {t.brandTitle}
+                </span>
+                <span className="text-[10px] text-slate-400 uppercase tracking-widest mt-1 block">
+                  {t.municipalAi}
+                </span>
+              </div>
+            </div>
+            {onClose && (
+              <button
+                type="button"
+                onClick={onClose}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 md:hidden"
+                aria-label="Close navigation"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+          <div className="mt-4 flex items-center gap-2 px-2.5 py-1.5 bg-slate-800/60 border border-slate-800 rounded-lg">
+            <span className={`w-1.5 h-1.5 rounded-full ${roleConfig.color || 'bg-indigo-400'}`} />
+            <span className="text-xs font-medium text-slate-200 truncate">{roleLabel}</span>
+          </div>
         </div>
-        <p className="text-xs text-slate-400 mt-1 uppercase tracking-wider">{t.municipalAi}</p>
-        <div className="mt-4 flex items-center gap-2 px-2 py-1 bg-slate-800/50 rounded-lg">
-          <span className={`w-2 h-2 rounded-full ${roleConfig.color}`} />
-          <span className="text-xs font-medium">{roleLabel}</span>
-        </div>
-      </div>
 
-      <nav className="flex-1 px-3 py-2 space-y-1 overflow-y-auto">
-        {items.map((item) => (
-          <NavLink
-            key={item.path}
-            to={item.path}
-            className={({ isActive: active }) =>
-              `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
-                active
-                  ? 'bg-indigo-600/20 text-indigo-200 border-r-4 border-indigo-400 shadow-sm shadow-indigo-500/20'
-                  : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-              }`}
+        <nav className="flex-1 px-3 py-3 space-y-0.5 overflow-y-auto">
+          {items.map((item) => {
+            const Icon = ICON_MAP[item.key] || LayoutDashboard;
+            return (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                onClick={onClose}
+                className={({ isActive: active }) =>
+                  `flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-colors duration-150 ${
+                    active
+                      ? 'bg-slate-800 text-white border-l-2 border-indigo-400'
+                      : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-100'
+                  }`
+                }
+              >
+                <Icon className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                <span className="truncate">{t.nav[item.key]}</span>
+              </NavLink>
+            );
+          })}
+        </nav>
+
+        <div className="p-3 border-t border-slate-800/90">
+          <button
+            type="button"
+            onClick={() => {
+              logout();
+              window.location.reload();
+            }}
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium text-slate-400 hover:bg-slate-800/60 hover:text-slate-100 transition-colors"
           >
-            <span className="text-lg">{item.icon}</span>
-            <span>{t.nav[item.key]}</span>
-          </NavLink>
-        ))}
-      </nav>
-
-      <div className="p-4 border-t border-slate-800">
-        <button
-          type="button"
-          onClick={() => { logout(); window.location.reload(); }}
-          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
-        >
-          <span>🚪</span>
-          <span>{t.signOut}</span>
-        </button>
-      </div>
-    </aside>
+            <LogOut className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+            <span>{t.signOut}</span>
+          </button>
+        </div>
+      </aside>
+    </>
   );
 }

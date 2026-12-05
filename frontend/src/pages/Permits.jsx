@@ -1,5 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import { useI18n } from '../utils/i18n';
 
 const MOCK_PERMITS = [
@@ -56,7 +57,10 @@ export default function Permits() {
                     </span>
                   </td>
                   <td className="table-cell text-right">
-                    <NavLink to={`/permits/${p.id}`} className="text-indigo-700 font-medium text-sm hover:underline">{tr('View Details')} &#8594;</NavLink>
+                    <NavLink to={`/permits/${p.id}`} className="text-indigo-600 font-medium text-sm hover:underline inline-flex items-center gap-1 justify-end">
+                      <span>{tr('View Details')}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </NavLink>
                   </td>
                 </tr>
               ))}

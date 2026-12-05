@@ -1,5 +1,6 @@
 import React from 'react';
 import { useParams, NavLink } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, MapPin } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { useI18n } from '../utils/i18n';
 
@@ -58,8 +59,8 @@ export default function ComplaintDetail() {
           <h1 className="text-3xl font-bold text-slate-900 tracking-tight">{tr('Complaint Detail')}</h1>
           <p className="text-slate-500 mt-1">{complaint.id}</p>
         </div>
-        <NavLink to="/complaints" className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2">
-          <span className="text-sm">&#8592;</span>
+        <NavLink to="/complaints" className="btn-secondary flex items-center gap-2 self-start md:self-auto">
+          <ArrowLeft className="w-4 h-4 text-slate-500" strokeWidth={1.75} />
           <span>{tr('Back to Complaints')}</span>
         </NavLink>
       </div>
@@ -106,9 +107,9 @@ export default function ComplaintDetail() {
               <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
                 <p className="text-sm font-medium text-slate-800">{complaint.location.address}</p>
                 <p className="text-xs text-slate-500 mt-1">{tr('Ward')}: {complaint.location.ward}</p>
-                <div className="mt-3 h-48 bg-slate-100 rounded-lg border border-slate-200 flex items-center justify-center">
-                  <span className="text-xl">&#128205;</span>
-                  <span className="ml-2 text-sm text-slate-500">Map preview</span>
+                <div className="mt-3 h-44 bg-slate-100 rounded-lg border border-slate-200 flex items-center justify-center gap-2 text-slate-500">
+                  <MapPin className="w-5 h-5" strokeWidth={1.75} />
+                  <span className="text-sm">Map preview</span>
                 </div>
               </div>
             </div>
@@ -161,23 +162,24 @@ export default function ComplaintDetail() {
           <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
             <h2 className="text-lg font-bold text-slate-900 mb-4">{tr('Citizen Information')}</h2>
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-indigo-700 flex items-center justify-center text-white text-lg font-bold shadow-sm shadow-indigo-200/50">
+              <div className="w-11 h-11 rounded-full bg-slate-900 flex items-center justify-center text-white text-sm font-semibold">
                 {MOCK_COMPLAINT.citizen.name.charAt(0)}
               </div>
               <div>
-                <p className="text-sm font-bold text-slate-800">{MOCK_COMPLAINT.citizen.name}</p>
+                <p className="text-sm font-semibold text-slate-900">{MOCK_COMPLAINT.citizen.name}</p>
                 <p className="text-xs text-slate-500">{MOCK_COMPLAINT.citizen.phone}</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-slate-900 mb-4">{tr('Related Work Order')}</h2>
-            <div className="p-4 rounded-xl bg-indigo-50 border border-indigo-100">
-              <p className="text-sm font-bold text-indigo-800 mb-1">{MOCK_COMPLAINT.related_work}</p>
-              <p className="text-xs text-indigo-700">Pothole repair work assigned to Sahyadri Infrastructure.</p>
-              <NavLink to={`/work-orders/${MOCK_COMPLAINT.related_work}`} className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-indigo-700 hover:underline">
-                {tr('View Work Order')} <span className="text-xs">&#8594;</span>
+          <div className="card">
+            <h2 className="text-base font-semibold text-slate-900 mb-3">{tr('Related Work Order')}</h2>
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <p className="text-sm font-mono font-semibold text-slate-900 mb-1">{MOCK_COMPLAINT.related_work}</p>
+              <p className="text-xs text-slate-600">Pothole repair work assigned to Sahyadri Infrastructure.</p>
+              <NavLink to={`/work-orders/${MOCK_COMPLAINT.related_work}`} className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline">
+                <span>{tr('View Work Order')}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </NavLink>
             </div>
           </div>

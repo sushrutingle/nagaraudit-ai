@@ -1,5 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import { ArrowRight, Calendar, FolderOpen, Plus, Search, SlidersHorizontal } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { useI18n } from '../utils/i18n';
 
@@ -27,19 +28,19 @@ export default function Complaints() {
     <div className="p-6 md:p-8 space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">{tr('Complaints')}</h1>
-          <p className="text-slate-500 mt-1">{tr('Infrastructure issue tracking and management')}</p>
+          <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">{tr('Complaints')}</h1>
+          <p className="text-sm text-slate-500 mt-1">{tr('Infrastructure issue tracking and management')}</p>
         </div>
-        <NavLink to="/complaints/new" className="px-5 py-2.5 bg-indigo-700 text-white rounded-xl text-sm font-medium shadow-sm shadow-indigo-200/50 hover:bg-indigo-800 transition-all flex items-center gap-2">
-          <span className="text-sm">+</span>
+        <NavLink to="/complaints/new" className="btn-primary flex items-center gap-2 self-start md:self-auto">
+          <Plus className="w-4 h-4" strokeWidth={1.75} />
           <span>{tr('New Complaint')}</span>
         </NavLink>
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+      <div className="card">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <div className="relative w-full md:w-72">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">&#128269;</span>
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" strokeWidth={1.75} />
             <input
               type="text"
               placeholder={tr('Search by ID, road, or description...')}
@@ -48,13 +49,13 @@ export default function Complaints() {
               className="input pl-9"
             />
           </div>
-          <div className="flex gap-3 flex-1 max-w-md">
-            <button type="button" className="flex-1 px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2">
-              <span className="text-sm">&#128197;</span>
+          <div className="flex gap-2.5">
+            <button type="button" className="btn-secondary flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-slate-500" strokeWidth={1.75} />
               <span>{tr('Filter by Date')}</span>
             </button>
-            <button className="px-4 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-200">
-              <span className="text-sm">&#128204;</span>
+            <button type="button" className="btn-secondary px-3" aria-label="Filter options">
+              <SlidersHorizontal className="w-4 h-4 text-slate-500" strokeWidth={1.75} />
             </button>
           </div>
         </div>
@@ -76,8 +77,8 @@ export default function Complaints() {
               {filtered.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-12 text-center">
-                    <div className="flex flex-col items-center gap-3">
-                      <span className="text-3xl">&#128450;</span>
+                    <div className="flex flex-col items-center gap-2">
+                      <FolderOpen className="w-8 h-8 text-slate-400" strokeWidth={1.5} />
                       <h3 className="text-sm font-medium text-slate-900">{tr('No complaints found')}</h3>
                       <p className="text-xs text-slate-500">{tr('Try adjusting your search or filters.')}</p>
                     </div>
@@ -102,8 +103,9 @@ export default function Complaints() {
                     <td className="table-cell text-sm text-slate-700 font-medium">{tr(c.priority)}</td>
                     <td className="table-cell text-sm text-slate-700">{c.sla}</td>
                     <td className="table-cell text-right">
-                      <NavLink to={`/complaints/${c.id}`} className="text-indigo-700 font-medium text-sm hover:underline flex items-center gap-1 justify-end">
-                        {tr('View Details')} <span className="text-xs">&#8594;</span>
+                      <NavLink to={`/complaints/${c.id}`} className="text-indigo-600 font-medium text-sm hover:underline inline-flex items-center gap-1 justify-end">
+                        <span>{tr('View Details')}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
                       </NavLink>
                     </td>
                   </tr>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useParams, NavLink } from 'react-router-dom';
+import { ArrowLeft, ClipboardList, ScanSearch } from 'lucide-react';
 import { useI18n } from '../utils/i18n';
 
 const MOCK_WO = {
@@ -30,8 +31,8 @@ export default function WorkOrderDetail() {
           <h1 className="text-3xl font-bold text-slate-900 tracking-tight">{tr('Work Order')}</h1>
           <p className="text-slate-500 mt-1">{workOrderId}</p>
         </div>
-        <NavLink to="/work-orders" className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2">
-          <span className="text-sm">&#8592;</span>
+        <NavLink to="/work-orders" className="btn-secondary flex items-center gap-2 self-start md:self-auto">
+          <ArrowLeft className="w-4 h-4 text-slate-500" strokeWidth={1.75} />
           <span>{tr('Back')}</span>
         </NavLink>
       </div>
@@ -119,15 +120,15 @@ export default function WorkOrderDetail() {
           </div>
 
           <div className="mt-6 flex gap-3">
-            <NavLink to="/work-orders" className="flex-1 px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-2">
-              <span className="text-sm">&#128229;</span>
+            <NavLink to="/work-orders" className="btn-secondary flex-1 flex items-center justify-center gap-2">
+              <ClipboardList className="w-4 h-4 text-slate-500" strokeWidth={1.75} />
               <span>{tr('All Orders')}</span>
             </NavLink>
             <NavLink
               to={`/work-orders/${workOrderId}/review`}
-              className="flex-1 px-4 py-3 bg-indigo-700 text-white rounded-xl text-sm font-medium shadow-sm shadow-indigo-200/50 hover:bg-indigo-800 transition-all flex items-center justify-center gap-2"
+              className="btn-primary flex-1 flex items-center justify-center gap-2"
             >
-              <span className="text-sm">&#128269;</span>
+              <ScanSearch className="w-4 h-4" strokeWidth={1.75} />
               <span>{tr('Verify Repair')}</span>
             </NavLink>
           </div>

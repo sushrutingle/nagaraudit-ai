@@ -1,5 +1,6 @@
 import React from 'react';
 import { useParams, NavLink } from 'react-router-dom';
+import { AlertTriangle, ArrowLeft } from 'lucide-react';
 import { useI18n } from '../utils/i18n';
 
 const MOCK_WORK_ORDER = {
@@ -46,8 +47,8 @@ export default function WorkOrderReview() {
           <h1 className="text-3xl font-bold text-slate-900 tracking-tight">{tr('Repair Verification')}</h1>
           <p className="text-slate-500 mt-1">{workOrderId}</p>
         </div>
-        <NavLink to="/work-orders" className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2">
-          <span className="text-sm">&#8592;</span>
+        <NavLink to="/work-orders" className="btn-secondary flex items-center gap-2 self-start md:self-auto">
+          <ArrowLeft className="w-4 h-4 text-slate-500" strokeWidth={1.75} />
           <span>{tr('Back to Work Orders')}</span>
         </NavLink>
       </div>
@@ -130,9 +131,9 @@ export default function WorkOrderReview() {
             <p className="label">{tr('Findings')}</p>
             <ul className="space-y-2">
               {MOCK_WORK_ORDER.ai_result.findings.map((f, i) => (
-                <li key={i} className="flex items-start gap-3 p-3 bg-amber-50 rounded-xl border border-amber-100">
-                  <span className="text-amber-600 shrink-0 mt-0.5">&#9888;</span>
-                  <span className="text-sm text-amber-800">{f}</span>
+                <li key={i} className="flex items-start gap-3 p-3 bg-amber-50/70 rounded-xl border border-amber-200/70">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" strokeWidth={1.75} />
+                  <span className="text-sm text-amber-900">{f}</span>
                 </li>
               ))}
             </ul>

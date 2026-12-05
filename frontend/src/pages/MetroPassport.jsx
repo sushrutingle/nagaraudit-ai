@@ -1,5 +1,13 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Plus,
+  ScanSearch,
+  ParkingSquare,
+  X,
+} from 'lucide-react';
 import { metroParkingApi } from '../services/metroParkingApi';
 import { loadGoogleMapsScript } from '../utils/googleMaps';
 import { useI18n } from '../utils/i18n';
@@ -273,26 +281,28 @@ export default function MetroPassport() {
     <div className="p-6 md:p-8 space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">
             {tr('Pune Metro Infrastructure Passport')}
           </h1>
-          <p className="text-slate-500 mt-1">
+          <p className="text-sm text-slate-500 mt-1">
             {tr('Select a station to inspect access roads, footpaths, drainage, parking & repair history')}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <NavLink
             to="/parking"
-            className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="btn-secondary flex items-center gap-2"
           >
-            🅿️ {language === 'mr' ? 'स्मार्ट पार्किंग' : 'Smart Parking'}
+            <ParkingSquare className="w-4 h-4 text-slate-600" strokeWidth={1.75} />
+            <span>{language === 'mr' ? 'स्मार्ट पार्किंग' : 'Smart Parking'}</span>
           </NavLink>
           <button
             type="button"
             onClick={() => setShowIssueModal(true)}
-            className="px-4 py-2 bg-indigo-700 text-white rounded-xl text-sm font-medium shadow-sm hover:bg-indigo-800 transition-colors"
+            className="btn-primary flex items-center gap-2"
           >
-            + {tr('Report Station Issue')}
+            <Plus className="w-4 h-4" strokeWidth={1.75} />
+            <span>{tr('Report Station Issue')}</span>
           </button>
         </div>
       </div>
@@ -365,24 +375,25 @@ export default function MetroPassport() {
                   href={`https://www.google.com/maps/dir/?api=1&destination=${station.location?.lat},${station.location?.lng}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 shrink-0"
+                  className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 shrink-0 inline-flex items-center gap-1"
                 >
-                  {tr('Get Directions')} &#8599;
+                  <span>{tr('Get Directions')}</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
                 </a>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
-                <div className="p-3 rounded-xl bg-red-50 border border-red-100 text-center">
-                  <div className="text-xl font-bold text-red-700">{counts.open || 0}</div>
-                  <div className="text-[11px] font-semibold text-red-700 mt-0.5">{tr('Open Reports')}</div>
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-center">
+                  <div className="text-xl font-semibold text-red-700 tabular-nums">{counts.open || 0}</div>
+                  <div className="text-[11px] font-medium text-slate-500 mt-0.5">{tr('Open Reports')}</div>
                 </div>
-                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-100 text-center">
-                  <div className="text-xl font-bold text-emerald-700">{counts.resolved || 0}</div>
-                  <div className="text-[11px] font-semibold text-emerald-700 mt-0.5">{tr('Resolved')}</div>
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-center">
+                  <div className="text-xl font-semibold text-emerald-700 tabular-nums">{counts.resolved || 0}</div>
+                  <div className="text-[11px] font-medium text-slate-500 mt-0.5">{tr('Resolved')}</div>
                 </div>
-                <div className="p-3 rounded-xl bg-amber-50 border border-amber-100 text-center">
-                  <div className="text-xl font-bold text-amber-700">{counts.verification_pending || 0}</div>
-                  <div className="text-[11px] font-semibold text-amber-700 mt-0.5">{tr('Verification Pending')}</div>
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-center">
+                  <div className="text-xl font-semibold text-amber-700 tabular-nums">{counts.verification_pending || 0}</div>
+                  <div className="text-[11px] font-medium text-slate-500 mt-0.5">{tr('Verification Pending')}</div>
                 </div>
               </div>
 
@@ -398,10 +409,11 @@ export default function MetroPassport() {
               </div>
 
               {/* Bilingual Gemini Station Summary */}
-              <div className="p-4 rounded-xl bg-indigo-50/60 border border-indigo-100 space-y-2">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-indigo-800">
-                    ✨ Gemini Station Summary ({language === 'mr' ? 'मराठी' : 'EN'})
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-700 inline-flex items-center gap-1.5">
+                    <ScanSearch className="w-3.5 h-3.5 text-indigo-600" />
+                    <span>Gemini Station Summary ({language === 'mr' ? 'मराठी' : 'EN'})</span>
                   </span>
                   <div className="flex items-center gap-2">
                     <ProvenanceBadge provenance={profile?.data_provenance} isSynthetic={profile?.is_synthetic} tr={tr} />
@@ -443,8 +455,9 @@ export default function MetroPassport() {
                     <span className="w-2.5 h-2.5 rounded-full bg-amber-600" /> Obstruction / Issue
                   </span>
                 </div>
-                <NavLink to="/parking" className="text-indigo-700 font-semibold hover:underline">
-                  Manage Station Parking &#8594;
+                <NavLink to="/parking" className="text-indigo-600 font-medium hover:underline inline-flex items-center gap-1">
+                  <span>Manage Station Parking</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </NavLink>
               </div>
               <div className="relative flex-1 min-h-[360px] rounded-xl overflow-hidden bg-slate-100">
@@ -513,25 +526,27 @@ export default function MetroPassport() {
                         </div>
                         <p className="text-xs text-slate-700">{c.description}</p>
                       </div>
-                      <NavLink to={`/complaints/${c.complaint_id}`} className="text-xs font-semibold text-indigo-700 hover:underline shrink-0">
-                        View &#8594;
+                      <NavLink to={`/complaints/${c.complaint_id}`} className="text-xs font-medium text-indigo-600 hover:underline shrink-0 inline-flex items-center gap-1">
+                        <span>View</span>
+                        <ArrowRight className="w-3 h-3" />
                       </NavLink>
                     </div>
                   ))}
                   {(passport.work_orders || []).map((w) => (
-                    <div key={w.work_id} className="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/40 flex items-start justify-between gap-3">
+                    <div key={w.work_id} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 flex items-start justify-between gap-3">
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-xs font-mono font-bold text-emerald-800">{w.work_id}</span>
-                          <span className="badge border-emerald-200 bg-white text-emerald-700">{w.status}</span>
+                          <span className="text-xs font-mono font-semibold text-slate-900">{w.work_id}</span>
+                          <span className="badge border-emerald-200 bg-emerald-50 text-emerald-700">{w.status}</span>
                           <ProvenanceBadge provenance={w.data_provenance} isSynthetic={w.is_synthetic} tr={tr} />
                         </div>
                         <p className="text-xs text-slate-700">
                           {w.type?.replace(/_/g, ' ')} &bull; {w.contractor_name}
                         </p>
                       </div>
-                      <NavLink to={`/work-orders/${w.work_id}/review`} className="text-xs font-semibold text-emerald-800 hover:underline shrink-0">
-                        Verify &#8594;
+                      <NavLink to={`/work-orders/${w.work_id}/review`} className="text-xs font-medium text-indigo-600 hover:underline shrink-0 inline-flex items-center gap-1">
+                        <span>Verify</span>
+                        <ArrowRight className="w-3 h-3" />
                       </NavLink>
                     </div>
                   ))}
@@ -540,11 +555,12 @@ export default function MetroPassport() {
             </div>
 
             {/* Station Parking & Obstruction Reports */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div className="card space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-bold text-slate-900">Station Parking &amp; Obstructions</h3>
-                <NavLink to="/parking" className="text-xs font-semibold text-indigo-700 hover:underline">
-                  Open Smart Parking &#8594;
+                <h3 className="text-base font-semibold text-slate-900">Station Parking &amp; Obstructions</h3>
+                <NavLink to="/parking" className="text-xs font-medium text-indigo-600 hover:underline inline-flex items-center gap-1">
+                  <span>Open Smart Parking</span>
+                  <ArrowRight className="w-3 h-3" />
                 </NavLink>
               </div>
               <div className="space-y-3">
@@ -552,7 +568,7 @@ export default function MetroPassport() {
                   <div key={p.parking_id} className="p-3.5 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-bold text-slate-900">{language === 'mr' ? (p.name_mr || p.name) : p.name}</span>
+                        <span className="text-sm font-semibold text-slate-900">{language === 'mr' ? (p.name_mr || p.name) : p.name}</span>
                         <ProvenanceBadge provenance={p.data_provenance} isSynthetic={p.is_synthetic} tr={tr} />
                       </div>
                       <p className="text-xs text-slate-500 mt-0.5">
@@ -572,11 +588,11 @@ export default function MetroPassport() {
                 ))}
 
                 {(passport.obstruction_reports || []).map((o) => (
-                  <div key={o.report_id} className="p-3.5 rounded-xl border border-amber-200 bg-amber-50/40 space-y-1.5">
+                  <div key={o.report_id} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-mono font-bold text-amber-900">{o.report_id}</span>
+                      <span className="text-xs font-mono font-semibold text-slate-900">{o.report_id}</span>
                       <div className="flex items-center gap-2">
-                        <span className="badge border-amber-200 bg-white text-amber-800">{o.human_review_status}</span>
+                        <span className="badge border-amber-200 bg-amber-50 text-amber-800">{o.human_review_status}</span>
                         <ProvenanceBadge provenance={o.data_provenance} isSynthetic={o.is_synthetic} tr={tr} />
                       </div>
                     </div>
@@ -589,13 +605,14 @@ export default function MetroPassport() {
                 ))}
 
                 {(passport.audit_reports || []).map((r) => (
-                  <div key={r.report_id} className="p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/50 flex items-center justify-between gap-2">
+                  <div key={r.report_id} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center justify-between gap-2">
                     <div>
-                      <span className="text-xs font-mono font-bold text-indigo-800">{r.report_id}</span>
+                      <span className="text-xs font-mono font-semibold text-indigo-600">{r.report_id}</span>
                       <p className="text-xs text-slate-700 mt-0.5">{language === 'mr' ? r.summary_mr : r.summary_en}</p>
                     </div>
-                    <NavLink to={`/reports/${r.report_id}`} className="text-xs font-semibold text-indigo-700 hover:underline shrink-0">
-                      Audit &#8594;
+                    <NavLink to={`/reports/${r.report_id}`} className="text-xs font-medium text-indigo-600 hover:underline shrink-0 inline-flex items-center gap-1">
+                      <span>Audit</span>
+                      <ArrowRight className="w-3 h-3" />
                     </NavLink>
                   </div>
                 ))}
@@ -607,14 +624,19 @@ export default function MetroPassport() {
 
       {/* Report Station Issue Modal */}
       {showIssueModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[1px] flex items-center justify-center p-4">
           <form onSubmit={handleSubmitIssue} className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-slate-900">
+              <h3 className="text-base font-semibold text-slate-900">
                 {tr('Report Station Issue')} ({station?.name})
               </h3>
-              <button type="button" onClick={() => setShowIssueModal(false)} className="text-slate-400 hover:text-slate-700 text-xl">
-                &times;
+              <button
+                type="button"
+                onClick={() => setShowIssueModal(false)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                aria-label="Close modal"
+              >
+                <X className="w-4 h-4" />
               </button>
             </div>
             <div>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Download } from 'lucide-react';
 import { useI18n } from '../utils/i18n';
 
 const RECURRING = [
@@ -16,11 +17,11 @@ export default function RecurringFailures() {
     <div className="p-6 md:p-8 space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">{tr('Recurring Failures')}</h1>
-          <p className="text-slate-500 mt-1">{tr('Locations with repeated infrastructure failures')}</p>
+          <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">{tr('Recurring Failures')}</h1>
+          <p className="text-sm text-slate-500 mt-1">{tr('Locations with repeated infrastructure failures')}</p>
         </div>
-        <button type="button" className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2">
-          <span className="text-sm">&#128204;</span>
+        <button type="button" className="btn-secondary flex items-center gap-2 self-start md:self-auto">
+          <Download className="w-4 h-4 text-slate-500" strokeWidth={1.75} />
           <span>{tr('Export Analysis')}</span>
         </button>
       </div>

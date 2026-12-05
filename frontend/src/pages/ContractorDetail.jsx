@@ -1,5 +1,6 @@
 import React from 'react';
 import { useParams, NavLink } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { useI18n } from '../utils/i18n';
 
 const MOCK_CONTRACTOR = {
@@ -37,8 +38,8 @@ export default function ContractorDetail() {
           <h1 className="text-3xl font-bold text-slate-900 tracking-tight">{tr('Contractor Profile')}</h1>
           <p className="text-slate-500 mt-1">{MOCK_CONTRACTOR.name}</p>
         </div>
-        <NavLink to="/contractors" className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2">
-          <span className="text-sm">&#8592;</span>
+        <NavLink to="/contractors" className="btn-secondary flex items-center gap-2 self-start md:self-auto">
+          <ArrowLeft className="w-4 h-4 text-slate-500" strokeWidth={1.75} />
           <span>{tr('Back to Contractors')}</span>
         </NavLink>
       </div>
@@ -46,7 +47,7 @@ export default function ContractorDetail() {
       <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-6">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-full bg-indigo-700 flex items-center justify-center text-white text-2xl font-bold shadow-sm shadow-indigo-200/50">
+            <div className="w-14 h-14 rounded-full bg-slate-900 flex items-center justify-center text-white text-xl font-semibold">
               {MOCK_CONTRACTOR.name.charAt(0)}
             </div>
             <div>

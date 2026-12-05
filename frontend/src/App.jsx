@@ -52,6 +52,7 @@ function RedirectToLogin() {
 
 function AppShell() {
   const { user, isAuthenticated, roleConfig, setUser, logout } = useStore();
+  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
   const handleLogin = (role, label) => {
     setUser({
@@ -72,9 +73,15 @@ function AppShell() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex">
-      <Sidebar user={user} roleConfig={roleConfig} logout={logout} />
+      <Sidebar
+        user={user}
+        roleConfig={roleConfig}
+        logout={logout}
+        mobileOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+      />
       <div className="flex-1 flex flex-col md:pl-64 min-w-0">
-        <TopBar user={user} logout={logout} />
+        <TopBar user={user} logout={logout} onToggleMenu={() => setMobileMenuOpen((v) => !v)} />
         <main className="flex-1">
           <Routes>
             <Route path="/" element={<RoleDashboard role={user?.role} />} />

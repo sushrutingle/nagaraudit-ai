@@ -1,5 +1,6 @@
 import React from 'react';
 import { useParams, NavLink } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { useI18n } from '../utils/i18n';
 
 const MOCK_PERMIT = {
@@ -49,8 +50,8 @@ export default function PermitDetail() {
           <h1 className="text-3xl font-bold text-slate-900 tracking-tight">{tr('Excavation Permit')}</h1>
           <p className="text-slate-500 mt-1">{id || MOCK_PERMIT.permit_id}</p>
         </div>
-        <NavLink to="/permits" className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2">
-          <span className="text-sm">&#8592;</span>
+        <NavLink to="/permits" className="btn-secondary flex items-center gap-2 self-start md:self-auto">
+          <ArrowLeft className="w-4 h-4 text-slate-500" strokeWidth={1.75} />
           <span>{tr('Back to Permits')}</span>
         </NavLink>
       </div>

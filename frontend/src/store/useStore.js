@@ -108,11 +108,11 @@ const INITIAL_REPORTS = [
 ];
 
 const ROLE_CONFIG = {
-  ADMIN: { label: 'Municipal Administrator', color: 'bg-indigo-600', icon: '🏛️' },
-  DEPARTMENT_OFFICER: { label: 'Department Officer', color: 'bg-blue-600', icon: '👷' },
-  ROAD_INSPECTOR: { label: 'Road Inspector', color: 'bg-emerald-600', icon: '🔍' },
-  CONTRACTOR: { label: 'Contractor', color: 'bg-amber-600', icon: '🏗️' },
-  CITIZEN: { label: 'Citizen', color: 'bg-slate-600', icon: '👤' },
+  ADMIN: { label: 'Municipal Administrator', color: 'bg-indigo-400' },
+  DEPARTMENT_OFFICER: { label: 'Department Officer', color: 'bg-indigo-400' },
+  ROAD_INSPECTOR: { label: 'Road Inspector', color: 'bg-indigo-400' },
+  CONTRACTOR: { label: 'Contractor', color: 'bg-indigo-400' },
+  CITIZEN: { label: 'Citizen', color: 'bg-slate-400' },
 };
 
 function loadInitialUser() {

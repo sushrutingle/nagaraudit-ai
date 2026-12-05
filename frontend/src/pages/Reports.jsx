@@ -1,5 +1,6 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
+import { ArrowRight, FileCheck2 } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { getTranslations } from '../utils/i18n';
 
@@ -55,16 +56,16 @@ export default function Reports() {
     <div className="p-6 md:p-8 space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">{t.title}</h1>
-          <p className="text-slate-500 mt-1">{t.subtitle}</p>
+          <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">{t.title}</h1>
+          <p className="text-sm text-slate-500 mt-1">{t.subtitle}</p>
         </div>
         <button
           type="button"
           onClick={handleGenerateReport}
           disabled={generating}
-          className="px-5 py-2.5 bg-indigo-700 text-white rounded-xl text-sm font-medium shadow-sm shadow-indigo-200/50 hover:bg-indigo-800 disabled:opacity-60 transition-all flex items-center gap-2 self-start md:self-auto"
+          className="btn-primary flex items-center gap-2 self-start md:self-auto"
         >
-          <span className="text-sm">&#128218;</span>
+          <FileCheck2 className="w-4 h-4" strokeWidth={1.75} />
           <span>{generating ? t.generating : t.generateReport}</span>
         </button>
       </div>
@@ -103,8 +104,9 @@ export default function Reports() {
                   <td className="table-cell text-sm text-slate-700">{r.lang}</td>
                   <td className="table-cell text-sm text-slate-700">{r.generated}</td>
                   <td className="table-cell text-right">
-                    <NavLink to={`/reports/${r.id}`} className="text-indigo-700 font-medium text-sm hover:underline">
-                      {t.view} &#8594;
+                    <NavLink to={`/reports/${r.id}`} className="text-indigo-600 font-medium text-sm hover:underline inline-flex items-center gap-1 justify-end">
+                      <span>{t.view}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
                     </NavLink>
                   </td>
                 </tr>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useParams, NavLink } from 'react-router-dom';
+import { AlertTriangle, ArrowLeft } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { getTranslations } from '../utils/i18n';
 
@@ -47,8 +48,8 @@ export default function ReportDetail() {
           <h1 className="text-3xl font-bold text-slate-900 tracking-tight">{t.reportTitle}</h1>
           <p className="text-slate-500 mt-1">{report.id}</p>
         </div>
-        <NavLink to="/reports" className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 self-start md:self-auto">
-          <span className="text-sm">&#8592;</span>
+        <NavLink to="/reports" className="btn-secondary flex items-center gap-2 self-start md:self-auto">
+          <ArrowLeft className="w-4 h-4 text-slate-500" strokeWidth={1.75} />
           <span>{t.backToReports}</span>
         </NavLink>
       </div>
@@ -129,8 +130,8 @@ export default function ReportDetail() {
           <h3 className="text-lg font-bold text-slate-900 mb-4">{t.findings}</h3>
           <ul className="space-y-3">
             {report.findings.map((f, i) => (
-              <li key={i} className="flex items-start gap-3 p-4 bg-white rounded-xl border border-slate-200 shadow-sm">
-                <span className="text-amber-600 shrink-0 mt-0.5">&#9888;</span>
+              <li key={i} className="flex items-start gap-3 p-4 bg-white rounded-xl border border-slate-200">
+                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" strokeWidth={1.75} />
                 <div className="flex-1 space-y-1.5">
                   {renderFindingText(f)}
                   <span
