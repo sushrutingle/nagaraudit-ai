@@ -1,3 +1,12 @@
+import {
+  FALLBACK_STATIONS,
+  FALLBACK_PARKING,
+  FALLBACK_OBSTRUCTIONS,
+  FALLBACK_CLUSTERS,
+  FALLBACK_OVERVIEW,
+  buildFallbackPassport,
+} from '../data/metroDemoFallback';
+
 function getApiBase() {
   if (import.meta.env.DEV) {
     return '';
@@ -26,8 +35,20 @@ async function requestJson(path, options = {}) {
 }
 
 export const metroParkingApi = {
-  listStations: () => requestJson('/metro/stations'),
-  getStationPassport: (stationId) => requestJson(`/metro/stations/${encodeURIComponent(stationId)}`),
+  listStations: async () => {
+    try {
+      return await requestJson('/metro/stations');
+    } catch {
+      return { stations: FALLBACK_STATIONS, offlineFallback: true };
+    }
+  },
+  getStationPassport: async (stationId) => {
+    try {
+      return await requestJson(`/metro/stations/${encodeURIComponent(stationId)}`);
+    } catch {
+      return buildFallbackPassport(stationId);
+    }
+  },
   refreshStationSummary: (stationId) =>
     requestJson(`/metro/stations/${encodeURIComponent(stationId)}/summarize`, { method: 'POST' }),
   createStationComplaint: (stationId, payload) =>
@@ -36,15 +57,32 @@ export const metroParkingApi = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     }),
-  getDashboardOverview: () => requestJson('/metro/dashboard-overview'),
-  listParkingLocations: (stationId) =>
-    requestJson(stationId ? `/parking/locations?station_id=${encodeURIComponent(stationId)}` : '/parking/locations'),
-  listParkingStatusReports: (parkingId, stationId) => {
-    const params = new URLSearchParams();
-    if (parkingId) params.set('parking_id', parkingId);
-    if (stationId) params.set('station_id', stationId);
-    const q = params.toString();
-    return requestJson(q ? `/parking/status-reports?${q}` : '/parking/status-reports');
+  getDashboardOverview: async () => {
+    try {
+      return await requestJson('/metro/dashboard-overview');
+    } catch {
+      return FALLBACK_OVERVIEW;
+    }
+  },
+  listParkingLocations: async (stationId) => {
+    try {
+      return await requestJson(stationId ? `/parking/locations?station_id=${encodeURIComponent(stationId)}` : '/parking/locations');
+    } catch {
+      return {
+        parking_locations: stationId ? FALLBACK_PARKING.filter((p) => p.station_id === stationId) : FALLBACK_PARKING,
+      };
+    }
+  },
+  listParkingStatusReports: async (parkingId, stationId) => {
+    try {
+      const params = new URLSearchParams();
+      if (parkingId) params.set('parking_id', parkingId);
+      if (stationId) params.set('station_id', stationId);
+      const q = params.toString();
+      return await requestJson(q ? `/parking/status-reports?${q}` : '/parking/status-reports');
+    } catch {
+      return { status_reports: [] };
+    }
   },
   submitParkingStatus: (payload) =>
     requestJson('/parking/status-updates', {
@@ -52,10 +90,24 @@ export const metroParkingApi = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     }),
-  listObstructionReports: (stationId) =>
-    requestJson(stationId ? `/parking/obstructions?station_id=${encodeURIComponent(stationId)}` : '/parking/obstructions'),
-  getRecurringClusters: (stationId) =>
-    requestJson(stationId ? `/parking/recurring?station_id=${encodeURIComponent(stationId)}` : '/parking/recurring'),
+  listObstructionReports: async (stationId) => {
+    try {
+      return await requestJson(stationId ? `/parking/obstructions?station_id=${encodeURIComponent(stationId)}` : '/parking/obstructions');
+    } catch {
+      return {
+        obstruction_reports: stationId ? FALLBACK_OBSTRUCTIONS.filter((o) => o.station_id === stationId) : FALLBACK_OBSTRUCTIONS,
+      };
+    }
+  },
+  getRecurringClusters: async (stationId) => {
+    try {
+      return await requestJson(stationId ? `/parking/recurring?station_id=${encodeURIComponent(stationId)}` : '/parking/recurring');
+    } catch {
+      return {
+        clusters: stationId ? FALLBACK_CLUSTERS.filter((c) => c.station_id === stationId) : FALLBACK_CLUSTERS,
+      };
+    }
+  },
   reportObstruction: (formData) =>
     requestJson('/parking/obstructions/report', {
       method: 'POST',
@@ -68,4 +120,3 @@ export const metroParkingApi = {
       body: JSON.stringify(payload),
     }),
 };
-

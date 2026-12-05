@@ -10,6 +10,7 @@ const CATEGORIES = [
   { value: 'FOOTPATH', label: 'Damaged Footpath', short: 'Footpath' },
   { value: 'GARBAGE', label: 'Missed Garbage Collection', short: 'Garbage' },
   { value: 'DUMPING', label: 'Illegal Dumping', short: 'Dumping' },
+  { value: 'OTHER', label: 'Other Issues', short: 'Other' },
 ];
 
 const PRIORITIES = [
@@ -361,7 +362,7 @@ export default function SubmitComplaint() {
       setPhotoAnalysis(data);
 
       // Auto-select detected category/priority if user hasn't picked a category yet
-      if (data.is_infrastructure_issue && data.detected_category && data.detected_category !== 'OTHER') {
+      if (data.is_infrastructure_issue && data.detected_category) {
         const isKnownCat = CATEGORIES.some((c) => c.value === data.detected_category);
         setForm((prev) => ({
           ...prev,
@@ -473,6 +474,8 @@ export default function SubmitComplaint() {
                     key={cat.value}
                     onClick={() => setForm((prev) => ({ ...prev, category: cat.value }))}
                     className={`flex flex-col items-center gap-2 p-4 rounded-xl border transition-all ${
+                      cat.value === 'OTHER' ? 'col-span-2 md:col-span-3' : ''
+                    } ${
                       form.category === cat.value
                         ? 'bg-indigo-50 border-indigo-200 text-indigo-700 ring-2 ring-indigo-500'
                         : 'border-slate-200 text-slate-600 hover:border-indigo-300 hover:bg-slate-50'

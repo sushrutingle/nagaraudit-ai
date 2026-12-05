@@ -277,6 +277,8 @@ export const MR_PHRASES = {
   'Missed Garbage': 'कचरा उचलला नाही',
   'Missed Garbage Collection': 'कचरा संकलन न होणे',
   'Illegal Dumping': 'बेकायदेशीर कचरा टाकणे',
+  'Other Issues': 'इतर समस्या',
+  Other: 'इतर',
 
   // Admin Dashboard
   'Executive Dashboard': 'कार्यकारी डॅशबोर्ड',
